@@ -1,0 +1,35 @@
+# Referências
+
+## Padrão e vetores
+
+- NIST. **FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard.** Agosto de 2024.
+  <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf>
+- NIST ACVP-Server, vetores `ML-KEM-keyGen-FIPS203` e `ML-KEM-encapDecap-FIPS203`
+  (commit `c719d09`). <https://github.com/usnistgov/ACVP-Server>
+  (Há também uma pasta `ML-KEM-encapDecap-FIPS203-tr1`; aqui foi usada a principal.)
+
+## Artigos
+
+- Oded Regev. **On lattices, learning with errors, random linear codes, and cryptography.**
+  STOC 2005. (O problema LWE.)
+- Joppe Bos et al. **CRYSTALS-Kyber: a CCA-secure module-lattice-based KEM.** IEEE EuroS&P 2018.
+- Peter L. Montgomery. **Modular multiplication without trial division.** Mathematics of
+  Computation 44(170), 1985.
+- Paul Barrett. **Implementing the Rivest Shamir and Adleman public key encryption algorithm
+  on a standard digital signal processor.** CRYPTO 1986.
+- Eiichiro Fujisaki, Tatsuaki Okamoto. **Secure integration of asymmetric and symmetric
+  encryption schemes.** CRYPTO 1999. (A transformação por trás da rejeição implícita.)
+
+## Código
+
+- pq-crystals/kyber, pasta `ref/` (commit `3edd5af`): <https://github.com/pq-crystals/kyber>
+- GiacomoPope/kyber-py (outra implementação em Python puro): <https://github.com/GiacomoPope/kyber-py>
+
+## Notícia de dezembro de 2026 e adoção
+
+- Trail of Bits (01/12/2026):
+  <https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/>
+- Artigos e formalização em Lean: <https://github.com/anthropics/formal-math/tree/lattice-papers/lattices>
+- Cloudflare Radar, criptografia pós-quântica: <https://radar.cloudflare.com/post-quantum>
+- InfoQ, Cloudflare e IPsec pós-quântico (março de 2026):
+  <https://www.infoq.com/news/2026/03/cloudflare-post-quantum-ipsec>

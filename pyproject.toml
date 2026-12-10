@@ -1,0 +1,11 @@
+[project]
+name = "ml-kem-do-zero"
+version = "0.1.0"
+description = "Estudo: ML-KEM (FIPS 203, criptografia pós-quântica) do zero em Python, conferido com os vetores do NIST"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

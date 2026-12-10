@@ -1,0 +1,90 @@
+# ML-KEM do zero: a criptografia pós-quântica que todo mundo está discutindo
+
+Estudo, em português, do **ML-KEM** (padrão FIPS 203 do NIST, agosto de 2024): o algoritmo
+"resistente a computador quântico" que já protege a maior parte das conexões HTTPS dos
+navegadores modernos. Ele foi escrito aqui **do zero, em Python puro, direto do texto do
+padrão**, e conferido contra os vetores de teste oficiais do NIST.
+
+> ⚠️ **Código de estudo.** Não é de tempo constante (Python, desvios condicionais e a
+> comparação de bytes comum vazam tempo) e não foi auditado. Não use para proteger nada de
+> verdade. Para isso existem bibliotecas mantidas (OpenSSL 3.5+, BoringSSL, liboqs, Go 1.24+).
+
+## Por que agora
+
+- Em **1º/12/2026** saíram quatro artigos sobre algoritmos quânticos contra problemas de
+  reticulados (*lattices*), a base do ML-KEM. A comunidade se dividiu entre "não quebra
+  nada" e "acelerem a migração". O [capítulo 4](docs/04-a-noticia-de-dezembro.md) resume o
+  que as fontes primárias dizem.
+- Segundo o Cloudflare Radar (fevereiro de 2026), **mais de 60 %** do tráfego TLS de
+  pessoas que chega à Cloudflare já usa ML-KEM híbrido.
+
+Muita gente está discutindo o ML-KEM; pouca gente viu o que tem dentro dele. É isso que este
+repositório mostra.
+
+## O que foi conferido
+
+| O quê | Como | Resultado |
+|---|---|---|
+| Geração de chaves, encapsulamento, decapsulamento e checagens de chave | **240 vetores oficiais do NIST** (ACVP), nos três conjuntos de parâmetros | 240 de 240 |
+| Rejeição implícita | vetores com texto cifrado adulterado: o segredo devolvido tem de ser o pseudoaleatório J(z‖c) | 15 de 15 |
+| O teste não passa por acaso | tirar o byte de domínio do FIPS 203 (voltar ao Kyber da rodada 3) ou errar **um** ζ | 0 de 25 |
+| NTT = multiplicação de verdade | comparação com a conta da escola em Z_q[X]/(X²⁵⁶+1) | igual |
+| Código C de referência decifrado | tabela de ζ do `pq-crystals/kyber` recalculada pela fórmula; reduções de Montgomery e Barrett reproduzidas em 16 bits | igual, número a número |
+
+E o tema de sempre, complexidade: multiplicar dois polinômios de grau 255 custa **65.536**
+multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n)), 18 vezes menos
+([resultados](docs/resultados.md)).
+
+## Leitura guiada
+
+1. [O que é o ML-KEM, sem matemática pesada](docs/01-o-que-e-ml-kem.md)
+2. [NTT: multiplicar polinômios em O(n log n)](docs/02-ntt.md)
+3. [Decifrando o código C de referência (pq-crystals/kyber)](docs/03-decifrando-pq-crystals.md)
+4. [A notícia de dezembro de 2026, pelas fontes primárias](docs/04-a-noticia-de-dezembro.md)
+5. [Resultados](docs/resultados.md) · [Referências](docs/referencias.md)
+
+## Código
+
+| Arquivo | O que tem |
+|---|---|
+| [`mlkem/nucleo.py`](mlkem/nucleo.py) | o padrão inteiro, um algoritmo por função (Alg. 3 a 18 e seção 7), com o número do algoritmo em cada uma |
+| [`mlkem/referencia_c.py`](mlkem/referencia_c.py) | a NTT do código C de referência, com aritmética de 16 bits imitando o C |
+| [`mlkem/complexidade.py`](mlkem/complexidade.py) | conta da escola contra NTT, com contagem de multiplicações |
+| [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 60 dos 240 vetores do NIST, com a origem fixada |
+| [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
+
+```python
+from mlkem import nucleo as M
+
+ek, dk = M.keygen(M.ML_KEM_768)     # Ana gera o par de chaves e publica ek
+K1, c = M.encaps(M.ML_KEM_768, ek)  # Beto usa ek: ganha o segredo K1 e manda c
+K2 = M.decaps(M.ML_KEM_768, dk, c)  # Ana abre c com dk
+assert K1 == K2                     # os dois têm o mesmo segredo de 32 bytes
+```
+
+## Como rodar
+
+```bash
+python -m venv .venv
+.venv/bin/pip install pytest        # no Windows: .venv\Scripts\pip install pytest
+.venv/bin/python -m pytest          # testes (a amostra de 60 vetores do NIST)
+.venv/bin/python -m experimentos.medir
+```
+
+Para rodar os 240 vetores, baixe os `internalProjection.json` das pastas `ML-KEM-keyGen-FIPS203`
+e `ML-KEM-encapDecap-FIPS203` do [ACVP-Server](https://github.com/usnistgov/ACVP-Server) e aponte
+`ACVP_DIR` para a pasta deles.
+
+Só a biblioteca padrão do Python (o `hashlib` já tem SHA3 e SHAKE). Python 3.10 ou mais novo.
+
+## Outros projetos
+
+Há outras implementações em Python puro do ML-KEM, por exemplo
+[GiacomoPope/kyber-py](https://github.com/GiacomoPope/kyber-py). Nada foi copiado delas: este
+repositório foi escrito a partir do PDF do FIPS 203, e o foco é a explicação em português.
+
+## Licença
+
+MIT. Os vetores em `vetores/` são do NIST (sem proteção de direito autoral nos EUA, conforme o
+README do ACVP-Server). A tabela de ζ citada nos testes vem do `pq-crystals/kyber`
+(domínio público CC0 ou Apache 2.0).
