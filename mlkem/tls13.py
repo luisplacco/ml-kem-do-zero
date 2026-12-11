@@ -4,9 +4,11 @@ Manda um ClientHello oferecendo X25519MLKEM768 e TLS_CHACHA20_POLY1305_SHA256, l
 ServerHello, calcula as chaves de handshake e decifra o resto do voo do servidor até o Finished.
 
 - `provar` confere a troca de chaves: o 1º registro cifrado decifra.
-- `verificar_servidor` confere a identidade: o CertificateVerify (ECDSA P-256) com a chave do
-  certificado, o nome do site no certificado e o Finished. Não confere a cadeia até uma autoridade
-  raiz nem revogação: um certificado autoassinado com o nome certo passaria.
+- `verificar_servidor` confere as peças da identidade: que o servidor tem a chave privada do
+  certificado que apresentou (CertificateVerify, ECDSA P-256) e assinou esta conversa com ela, que o
+  nome do site está no certificado e que o Finished cobre a conversa inteira. **Não** liga o
+  certificado a uma autoridade raiz confiável: contra um intermediário ativo, que apresentaria o
+  próprio certificado com o nome certo, isso ainda não prova nada.
 """
 
 from __future__ import annotations
@@ -243,7 +245,10 @@ CONTEXTO_CV_SERVIDOR = b" " * 64 + b"TLS 1.3, server CertificateVerify" + b"\x00
 
 
 def verificar_servidor(sessao: Sessao) -> dict:
-    """Decifra o voo do servidor e confere o Finished, o CertificateVerify e o nome do site."""
+    """Decifra o voo do servidor e confere o Finished, o CertificateVerify e o nome do site.
+
+    Sem âncora de confiança: o intermediário também vem do servidor, então conferir a assinatura
+    dele sobre o certificado do site confirma a estrutura da cadeia, não que ela é confiável."""
     cliente = hibrido.Cliente.novo(sessao.d, sessao.z, sessao.x25519_privada)
     segredo = cliente.finalizar(ler_server_hello(sessao.server_hello)[1])
     chaves = agenda_handshake(segredo, sessao.client_hello, sessao.server_hello)
@@ -258,8 +263,11 @@ def verificar_servidor(sessao: Sessao) -> dict:
     msgs = _mensagens(fluxo)
     por_tipo = {m[0]: m for m in msgs}
     transcricao = sessao.client_hello + sessao.server_hello
-    ate_certificado = transcricao + b"".join(m for m in msgs if m[0] in (8, 11))
-    ate_cv = ate_certificado + por_tipo[15]
+    # Por posição, não por tipo: tudo o que veio até o Certificate (e até o CertificateVerify),
+    # inclusive mensagens que este código não conhece, como um CertificateRequest.
+    tipos = [m[0] for m in msgs]
+    ate_certificado = transcricao + b"".join(msgs[:tipos.index(11) + 1])
+    ate_cv = transcricao + b"".join(msgs[:tipos.index(15) + 1])
 
     certs = _certificados(por_tipo[11])
     folha = x509.ler_certificado(certs[0])

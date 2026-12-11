@@ -3,8 +3,9 @@
 O [capítulo 6](06-hibrido-no-tls.md) terminou com uma prova pela metade: o 1º registro cifrado
 decifrou, então o segredo híbrido era o mesmo dos servidores. Mas segredo combinado com **quem**?
 Um intermediário ativo poderia ter feito o ML-KEM e o X25519 conosco no lugar do site. Este
-capítulo fecha o handshake do lado do servidor e confere a identidade, ainda em Python puro e sem
-biblioteca de criptografia.
+capítulo fecha o handshake do lado do servidor e confere, em Python puro, as **peças** com que o
+TLS prova a identidade. A conclusão, já adiantada: as peças conferem, mas sem a última delas (uma
+autoridade raiz confiável) elas ainda não seguram um intermediário ativo.
 
 Rode `python -m experimentos.handshake cloudflare.com` (ou `google.com`).
 
@@ -27,10 +28,12 @@ Tudo isto vem cifrado com a chave de handshake. Nas duas sessões gravadas (11/1
     64 espaços ‖ "TLS 1.3, server CertificateVerify" ‖ 0x00 ‖ SHA-256(transcrição até o Certificate)
 
 com a chave privada correspondente ao certificado. A transcrição inclui o ClientHello **com o
-nosso key_share híbrido** e o ServerHello com o dele. Então a assinatura amarra a identidade à
-troca de chaves desta conexão: um intermediário que trocasse os key_shares teria de refazer essa
-assinatura, e não tem a chave privada. O texto de contexto impede reaproveitar a assinatura em
-outro papel: um teste mostra que, com "client" no lugar de "server", ela deixa de valer.
+nosso key_share híbrido** e o ServerHello com o dele. Então a assinatura amarra o certificado
+à troca de chaves desta conexão: quem trocasse os key_shares teria de refazer essa assinatura **com
+a chave daquele certificado**. Isso só segura um intermediário se o certificado for confiável, e é
+aí que entra a cadeia (abaixo): o intermediário pode simplesmente apresentar um certificado dele. O
+texto de contexto impede reaproveitar a assinatura em outro papel: um teste mostra que, com
+"client" no lugar de "server", ela deixa de valer.
 
 O esquema escolhido pelos dois servidores foi `ecdsa_secp256r1_sha256` (0x0403). O ECDSA P-256 foi
 escrito do zero em [`mlkem/ecdsa.py`](../mlkem/ecdsa.py) e conferido com os 10 vetores P-256 da
@@ -50,7 +53,8 @@ uma única mensagem tivesse sido alterada no caminho, ele não bateria.
 
 O certificado do site é assinado por um **intermediário** (WE1 na Cloudflare, WE2 no Google, os
 dois do Google Trust Services). O código confere essa assinatura também (ECDSA P-256 com SHA-256)
-e ela passa nos dois.
+e ela passa nos dois. Mas o intermediário também chega pelo próprio servidor: essa conferência
+mostra que a cadeia está **bem montada**, não que ela é **confiável**.
 
 O passo seguinte não está feito:
 
@@ -61,8 +65,12 @@ O passo seguinte não está feito:
 | GTS Root R4 (cópia cruzada) | P-384 | GlobalSign Root CA | RSA com SHA-256: não implementado |
 
 E mesmo com as curvas todas, faltaria o essencial de uma validação de verdade: comparar a raiz com
-uma lista de autoridades confiáveis, conferir datas e revogação. **Do jeito que está, um certificado
-autoassinado com o nome certo passaria.** Este código é para ver as peças, não para confiar nele.
+uma lista de autoridades confiáveis, conferir datas e revogação. **Do jeito que está, um
+intermediário ativo passaria em todas as conferências deste capítulo**: geraria a própria chave
+P-256, um certificado com o nome certo, um "intermediário" que o assine, assinaria o
+CertificateVerify e calcularia o Finished com o segredo que combinou conosco. Contra quem só escuta
+a conexão, a troca de chaves híbrida já protege; contra quem se mete no meio, falta a âncora de
+confiança. Este código é para ver as peças, não para confiar nele.
 
 ## Um detalhe pós-quântico
 
@@ -87,3 +95,4 @@ CertificateVerify de hoje tem 79 bytes, e uma única assinatura ML-DSA-44 tem 2.
 | CertificateVerify | as duas sessões reais | confere; com o texto de contexto trocado, não |
 | Nome no certificado | as duas sessões reais e 6 casos de curinga | confere; com outro host, não |
 | Certificado do site assinado pelo intermediário | as duas sessões reais | confere |
+| A cadeia termina numa raiz confiável | — | **não feito**: sem isso, nada acima segura um intermediário ativo |

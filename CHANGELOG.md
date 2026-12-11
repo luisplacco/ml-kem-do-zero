@@ -2,14 +2,16 @@
 
 ## 0.7.0 (11/12/2026)
 
-- O handshake real vai até o Finished do servidor e confere a identidade: o **Finished** (HMAC
+- O handshake real vai até o Finished do servidor e confere as peças da identidade: o **Finished** (HMAC
   sobre a conversa inteira, conferido com a RFC 8448), o **CertificateVerify** (ECDSA P-256 escrito
   do zero, 10 de 10 vetores da RFC 6979), o **nome** no certificado (regra do curinga da RFC 6125)
   e a assinatura do intermediário sobre o certificado do site. Fecha a issue #5.
 - Sessões da Cloudflare e do Google regravadas até o Finished, com testes de sabotagem (outro nome,
   texto de contexto trocado, um bit no ClientHello).
-- Capítulo 9. A cadeia até uma autoridade raiz continua **sem** validação: um certificado
-  autoassinado com o nome certo passaria.
+- Capítulo 9. A cadeia até uma autoridade raiz continua **sem** validação: contra um intermediário
+  ativo, que apresentaria o próprio certificado com o nome certo, as peças ainda não provam nada.
+- A transcrição do CertificateVerify e do Finished é montada por posição (tudo até a mensagem), não
+  por tipo, para não quebrar se o servidor mandar outra mensagem antes do certificado.
 
 ## 0.6.0 (11/12/2026)
 

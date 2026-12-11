@@ -86,8 +86,8 @@ segredo faz a tag falhar.
   diferentes e chegam ao mesmo segredo que eles. (Qual biblioteca TLS cada um roda não é
   público aqui; podem até ter código em comum.)
 - **Não prova** que o servidor é quem diz ser: este capítulo não confere o certificado. Isso
-  ficou para o [capítulo 9](09-quem-e-o-servidor.md) (v0.7.0), que confere o Finished, o
-  CertificateVerify com um ECDSA escrito do zero e o nome no certificado. Também não é um cliente
+  ficou para o [capítulo 9](09-quem-e-o-servidor.md) (v0.7.0), que confere as peças (o Finished, o
+  CertificateVerify com um ECDSA escrito do zero e o nome no certificado) e mostra o que ainda falta. Também não é um cliente
   TLS completo: ele para no Finished do servidor e fecha a conexão.
 - O rascunho avisa que a análise de segurança depende da transcrição do TLS 1.3; juntar
   segredos assim **não é automaticamente seguro em outros protocolos**.

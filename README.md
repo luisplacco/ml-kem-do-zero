@@ -37,9 +37,9 @@ repositório mostra.
 | Código C de referência decifrado | tabela de ζ do `pq-crystals/kyber` recalculada pela fórmula; reduções de Montgomery e Barrett reproduzidas em 16 bits | igual, número a número |
 | Correção do KyberSlash (dez/2023) | as fórmulas sem divisão do código C contra a divisão, em todas as 3.329 entradas | iguais |
 | **ML-DSA (FIPS 204): chaves, assinatura e verificação** | **615 vetores do NIST**: 3 conjuntos, assinatura determinística e *hedged*, mensagem pura e pré-hash com 12 funções de hash, μ externo, 4 tipos de adulteração | 615 de 615 |
-| Atacar um LWE de brinquedo | LLL em inteiros exatos (bases conferidas com frações) e ataque primal, com q = 3.329 e η = 2 como no ML-KEM | acha o segredo até n = 70; falha a partir de n = 75 a 80 ([capítulo 8](docs/08-lwe-de-brinquedo.md)) |
+| Atacar um LWE de brinquedo | LLL em inteiros exatos (bases conferidas com frações) e ataque primal, com q = 3.329 e η = 2 como no ML-KEM | acha o segredo até n = 70; começa a falhar em n = 75 (2 de 3) e 1 de 3 em n = 80 ([capítulo 8](docs/08-lwe-de-brinquedo.md)) |
 | **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
-| **Identidade do servidor** | Finished (RFC 8448 e os dois servidores), CertificateVerify com ECDSA P-256 do zero (10 vetores da RFC 6979), nome no certificado e assinatura do intermediário | tudo confere; a cadeia até a raiz não é validada ([capítulo 9](docs/09-quem-e-o-servidor.md)) |
+| **Peças da identidade do servidor** | Finished (RFC 8448 e os dois servidores), CertificateVerify com ECDSA P-256 do zero (10 vetores da RFC 6979), nome no certificado e assinatura do intermediário | as peças conferem; **sem** raiz confiável, ainda não seguram um intermediário ativo ([capítulo 9](docs/09-quem-e-o-servidor.md)) |
 
 E o lado do tempo: comparar 1.088 bytes com `==` leva cerca de 45 ns se a diferença está no 1º byte e
 quase o dobro (80 a 85 ns) se está no último; o `hmac.compare_digest` não muda com a posição
@@ -74,7 +74,7 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`mlkem/simetricos.py`](mlkem/simetricos.py) | HKDF, ChaCha20 e Poly1305 (RFC 5869 e 8439) |
 | [`mlkem/hibrido.py`](mlkem/hibrido.py), [`mlkem/tls13.py`](mlkem/tls13.py) | X25519MLKEM768 e o começo de um handshake TLS 1.3 |
 | [`mlkem/ecdsa.py`](mlkem/ecdsa.py), [`mlkem/x509.py`](mlkem/x509.py) | ECDSA P-256 (com o k determinístico da RFC 6979) e o mínimo de X.509 para ler o certificado |
-| [`experimentos/handshake.py`](experimentos/handshake.py) | handshake real até o Finished do servidor, com a identidade conferida: `python -m experimentos.handshake cloudflare.com` |
+| [`experimentos/handshake.py`](experimentos/handshake.py) | handshake real até o Finished do servidor, conferindo as peças da identidade: `python -m experimentos.handshake cloudflare.com` |
 | [`mlkem/mldsa.py`](mlkem/mldsa.py) | ML-DSA (FIPS 204), com o número do algoritmo do padrão em cada função |
 | [`experimentos/mldsa.py`](experimentos/mldsa.py) | gera `docs/resultados-mldsa.md` (tamanhos, voltas do laço de rejeição, o que vazaria sem ele) |
 | [`mlkem/reticulado.py`](mlkem/reticulado.py) | LLL em inteiros exatos, o ataque primal a LWE de brinquedo e um BKZ simples |

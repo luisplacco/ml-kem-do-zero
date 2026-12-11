@@ -5,7 +5,7 @@
 Manda só o ClientHello, lê o voo do servidor até o Finished e fecha (sem mandar o Finished do
 cliente: nenhum dado de aplicação trafega). Confere o Finished, o CertificateVerify e o nome do
 site, e grava a sessão em vetores/handshake-<host>.json para os testes refazerem tudo offline.
-Não confere a cadeia até uma autoridade raiz.
+Não liga o certificado a uma autoridade raiz: contra um intermediário ativo, não prova identidade.
 """
 
 from __future__ import annotations
