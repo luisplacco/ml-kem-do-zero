@@ -70,7 +70,6 @@ def main() -> None:
         f"Gerado por `experimentos/bkz.py` (versão {__version__}, Python {sys.version_info[0]}.{sys.version_info[1]}).",
         f"n = m = {n} (dimensão {d}), q = {Q}, {SEMENTES} sorteios por η, as mesmas instâncias de `experimentos/lwe.py`.",
         "O BKZ é o de `mlkem/reticulado.py`: enumeração completa em cada bloco, sem poda, até 20 voltas.",
-        "Nesta rodada, outro processo (as assinaturas do SLH-DSA) usava um dos 4 núcleos: os tempos são indicativos.",
         "",
         "## 1. Segredo achado",
         "",

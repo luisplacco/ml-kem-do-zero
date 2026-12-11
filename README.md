@@ -38,7 +38,7 @@ repositório mostra.
 | Correção do KyberSlash (dez/2023) | as fórmulas sem divisão do código C contra a divisão, em todas as 3.329 entradas | iguais |
 | **ML-DSA (FIPS 204): chaves, assinatura e verificação** | **615 vetores do NIST**: 3 conjuntos, assinatura determinística e *hedged*, mensagem pura e pré-hash com 12 funções de hash, μ externo, 4 tipos de adulteração | 615 de 615 |
 | Atacar um LWE de brinquedo | LLL em inteiros exatos (bases conferidas com frações) e ataque primal, com q = 3.329 e η = 2 como no ML-KEM | acha o segredo até n = 70; começa a falhar em n = 75 (2 de 3) e 1 de 3 em n = 80 ([capítulo 8](docs/08-lwe-de-brinquedo.md)) |
-| BKZ contra LLL nas mesmas instâncias | BKZ com enumeração de Schnorr–Euchner, blocos 10, 15 e 20; n = 30 e ruído crescente | o LLL para numa razão (segredo ÷ vetor típico) perto de 2; o BKZ-20 acha 3 de 3 com razão 1,23 ([capítulo 10](docs/10-bkz.md)) |
+| BKZ contra LLL nas mesmas instâncias | BKZ com enumeração de Schnorr–Euchner, blocos 10, 15 e 20; n = 30 e ruído crescente | o LLL para numa razão (vetor típico ÷ segredo) perto de 2; o BKZ-20 acha 3 de 3 com razão 1,23 ([capítulo 10](docs/10-bkz.md)) |
 | **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
 | **Peças da identidade do servidor** | Finished (RFC 8448 e os dois servidores), CertificateVerify com ECDSA P-256 do zero (10 vetores da RFC 6979), nome no certificado e assinatura do intermediário | as peças conferem; **sem** raiz confiável, ainda não seguram um intermediário ativo ([capítulo 9](docs/09-quem-e-o-servidor.md)) |
 
