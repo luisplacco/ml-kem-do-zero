@@ -38,6 +38,20 @@
 - draft-ietf-tls-ecdhe-mlkem-05 (26/05/2026): <https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/>
 - RFC 7748 (X25519), RFC 5869 (HKDF), RFC 8439 (ChaCha20-Poly1305), RFC 8446 (TLS 1.3) e
   RFC 8448 (exemplos de TLS 1.3): <https://www.rfc-editor.org/>
+- Identidade do servidor: RFC 6979 (ECDSA determinístico e vetores P-256), RFC 5280 (X.509),
+  RFC 6125 (nome no certificado, curinga); NIST FIPS 186-5 (ECDSA) e SP 800-186 (curva P-256).
+
+## Reticulados
+
+- A. K. Lenstra, H. W. Lenstra Jr., L. Lovász. **Factoring polynomials with rational
+  coefficients.** Mathematische Annalen 261 (1982), 515–534. (O LLL.)
+- Henri Cohen. **A Course in Computational Algebraic Number Theory.** Springer, 1993. (LLL inteiro,
+  Algoritmo 2.6.7.)
+- Ravi Kannan. **Minkowski's convex body theorem and integer programming.** Mathematics of
+  Operations Research 12(3), 1987. (O embutimento.)
+- C. P. Schnorr, M. Euchner. **Lattice basis reduction: improved practical algorithms and solving
+  subset sum problems.** Mathematical Programming 66 (1994). (BKZ e a enumeração.)
+- Nicolas Gama, Phong Q. Nguyen. **Predicting lattice reduction.** EUROCRYPT 2008. (O fator δ.)
 
 ## Código
 

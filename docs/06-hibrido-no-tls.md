@@ -85,9 +85,10 @@ segredo faz a tag falhar.
 - **Prova** que o ML-KEM-768 e o X25519 daqui conversam com os servidores de duas empresas
   diferentes e chegam ao mesmo segredo que eles. (Qual biblioteca TLS cada um roda não é
   público aqui; podem até ter código em comum.)
-- **Não prova** que o servidor é quem diz ser: o certificado não é conferido (isso exigiria
-  assinaturas ECDSA/RSA e a cadeia de certificados). Também não é um cliente TLS: ele para
-  depois do primeiro registro e fecha a conexão.
+- **Não prova** que o servidor é quem diz ser: este capítulo não confere o certificado. Isso
+  ficou para o [capítulo 9](09-quem-e-o-servidor.md) (v0.7.0), que confere o Finished, o
+  CertificateVerify com um ECDSA escrito do zero e o nome no certificado. Também não é um cliente
+  TLS completo: ele para no Finished do servidor e fecha a conexão.
 - O rascunho avisa que a análise de segurança depende da transcrição do TLS 1.3; juntar
   segredos assim **não é automaticamente seguro em outros protocolos**.
 

@@ -62,3 +62,17 @@ def test_client_hello_bem_formado():
     ch = T.montar_client_hello("exemplo.test", cliente.compartilhamento, bytes(32), bytes(32))
     assert ch[0] == 1 and int.from_bytes(ch[1:4], "big") == len(ch) - 4
     assert cliente.compartilhamento in ch
+
+
+def test_finished_do_servidor_rfc8448():
+    """RFC 8448 §3: o Finished do servidor cobre CH, SH, EE, Certificate e CertificateVerify."""
+    import json
+    from pathlib import Path
+    v = json.loads((Path(__file__).parent.parent / "vetores" / "rfc8448-1rtt.json").read_text(encoding="utf-8"))
+    h = bytes.fromhex
+    assert T.expand_label(h(v["s_hs_traffic"]), "finished", b"", 32) == h(v["chave_finished_servidor"])
+    transcricao = b"".join(h(v[k]) for k in ("client_hello", "server_hello", "encrypted_extensions",
+                                              "certificate", "certificate_verify"))
+    assert T.finished_esperado(h(v["s_hs_traffic"]), transcricao) == h(v["finished_servidor"])
+    # Sem o CertificateVerify na transcrição, não bate: o Finished amarra a conversa inteira.
+    assert T.finished_esperado(h(v["s_hs_traffic"]), transcricao[:-136]) != h(v["finished_servidor"])

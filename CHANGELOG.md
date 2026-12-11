@@ -1,5 +1,16 @@
 # Histórico
 
+## 0.7.0 (11/12/2026)
+
+- O handshake real vai até o Finished do servidor e confere a identidade: o **Finished** (HMAC
+  sobre a conversa inteira, conferido com a RFC 8448), o **CertificateVerify** (ECDSA P-256 escrito
+  do zero, 10 de 10 vetores da RFC 6979), o **nome** no certificado (regra do curinga da RFC 6125)
+  e a assinatura do intermediário sobre o certificado do site. Fecha a issue #5.
+- Sessões da Cloudflare e do Google regravadas até o Finished, com testes de sabotagem (outro nome,
+  texto de contexto trocado, um bit no ClientHello).
+- Capítulo 9. A cadeia até uma autoridade raiz continua **sem** validação: um certificado
+  autoassinado com o nome certo passaria.
+
 ## 0.6.0 (11/12/2026)
 
 - Capítulo 8: ataque primal (embutimento de Kannan + LLL exato) a LWE de brinquedo com q = 3.329 e
