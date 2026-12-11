@@ -1,5 +1,21 @@
 # Histórico
 
+## 0.12.0 (11/12/2026)
+
+- Capítulo 14: por que o decapsulamento recifra a mensagem. O K-PKE sem a transformação de
+  Fujisaki–Okamoto é atacado em `mlkem/oraculo.py`. Fecha a issue #11.
+  - **6 consultas** de decifração entregam a chave secreta do K-PKE do ML-KEM-512 (9 no 768, 12 no
+    1024), e o s recuperado é igual ao da chave, coeficiente por coeficiente;
+  - a alavanca: um texto cifrado com u' = x numa única posição e v' = t em todas faz
+    w_j = t − x·s_i[j], a mesma conta nas 256 posições, então **uma** consulta separa os valores de
+    256 coeficientes de uma vez;
+  - x e t só podem ser valores da grade de descompressão, e a conta é mod q (o grupo que uma consulta
+    marca não é um intervalo), então as consultas são escolhidas por busca exaustiva entre as poucas
+    assinaturas distintas — 70 no 512, 26 no 768 — e o mínimo teórico ⌈log₂(2η+1)⌉ é alcançado;
+  - o ML-KEM recusa os 27 textos cifrados do ataque e devolve J(z‖c) em todos; a peça frágil continua
+    dentro da chave, intacta, e quem expuser o `kpke_decrypt` dela entrega s nas mesmas consultas.
+- `experimentos/oraculo.py` gera `docs/resultados-oraculo.md`.
+
 ## 0.11.0 (11/12/2026)
 
 - Capítulo 10, seção nova: a fronteira por **tamanho** do capítulo 8, agora com BKZ

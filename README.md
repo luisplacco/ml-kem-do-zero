@@ -44,6 +44,7 @@ repositório mostra.
 | Atacar um LWE de brinquedo | LLL em inteiros exatos (bases conferidas com frações) e ataque primal, com q = 3.329 e η = 2 como no ML-KEM | acha o segredo até n = 70; começa a falhar em n = 75 (2 de 3) e 1 de 3 em n = 80 ([capítulo 8](docs/08-lwe-de-brinquedo.md)) |
 | O BKZ na fronteira por tamanho | as 3 instâncias que o LLL não resolveu em n = 75 e n = 80, agora com BKZ-10 | o BKZ-10 acha as três; levou de 28 a 56 min cada, de 13 a 33 vezes o LLL ([capítulo 10](docs/10-bkz.md)) |
 | **Taxa de falha: a Tabela 1 do FIPS 203** | distribuição exata do erro de decifração, por convolução, contra o script dos autores do Kyber e contra o K-PKE com parâmetros de brinquedo | 2^−138,77, 2^−164,81 e 2^−174,76, os números do padrão, contando como falha o erro +832 (que só derruba o bit 1); o script dos autores não conta e dá 0,4 bit a menos ([capítulo 12](docs/12-taxa-de-falha.md)) |
+| **O K-PKE sozinho entrega a chave** | ataque de cifragem escolhida ao K-PKE sem a transformação de Fujisaki–Okamoto, nos três conjuntos | **6 consultas** de decifração dão a chave secreta do ML-KEM-512 (9 no 768, 12 no 1024); os mesmos textos cifrados, no ML-KEM inteiro, são recusados nos 27 casos ([capítulo 14](docs/14-por-que-a-reencriptacao.md)) |
 | **Escolher a cifragem que falha mais** | chance de falha condicionada ao ruído de cada cifragem, em 1.200 cifragens sorteadas; e a mesma cifragem contra 40.000 chaves, no K-PKE de brinquedo | a cifragem típica falha muito menos que a média, e quase toda a chance vem de uma fração minúscula delas; a escolha não diminui o trabalho total, só troca trabalho local por consultas ([capítulo 13](docs/13-escolher-a-cifragem.md)) |
 | BKZ contra LLL nas mesmas instâncias | BKZ com enumeração de Schnorr–Euchner, blocos 10, 15 e 20; n = 30 e ruído crescente | o LLL para numa razão (vetor típico ÷ segredo) perto de 2; o BKZ-20 acha 3 de 3 com razão 1,23 ([capítulo 10](docs/10-bkz.md)) |
 | **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
@@ -72,6 +73,7 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 11. [SLH-DSA: assinatura só com hash](docs/11-slh-dsa.md)
 12. [A taxa de falha: refazendo a Tabela 1 do FIPS 203](docs/12-taxa-de-falha.md)
 13. [Escolher a cifragem que falha mais](docs/13-escolher-a-cifragem.md)
+14. [Por que a reencriptação existe](docs/14-por-que-a-reencriptacao.md)
 12. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Resultados do ML-DSA](docs/resultados-mldsa.md) · [Resultados do LWE](docs/resultados-lwe.md) · [Resultados do BKZ](docs/resultados-bkz.md) · [Resultados do SLH-DSA](docs/resultados-slhdsa.md) · [Referências](docs/referencias.md)
 
 ## Código
@@ -99,6 +101,8 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`experimentos/falhas.py`](experimentos/falhas.py) | gera `docs/resultados-falhas.md` (Tabela 1, K-PKE de brinquedo, onde a conta erra) |
 | [`mlkem/boosting.py`](mlkem/boosting.py) | a chance de falha condicionada ao ruído de uma cifragem, e a referência extrema |
 | [`experimentos/boosting.py`](experimentos/boosting.py) | gera `docs/resultados-boosting.md` (variação entre cifragens, orçamento de consultas, prova no K-PKE) |
+| [`mlkem/oraculo.py`](mlkem/oraculo.py) | o ataque de cifragem escolhida ao K-PKE: escolha das consultas e recuperação de s |
+| [`experimentos/oraculo.py`](experimentos/oraculo.py) | gera `docs/resultados-oraculo.md` (consultas por conjunto, e o ML-KEM recusando os mesmos textos) |
 | [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 87 dos 501 vetores do NIST, com a origem fixada |
 | [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
 
