@@ -26,6 +26,12 @@
   implementations.** IACR TCHES 2025(2), 209–234. <https://doi.org/10.46586/tches.v2025.i2.209-234>
   · <https://kyberslash.cr.yp.to/>
 
+## Híbrido e TLS 1.3
+
+- draft-ietf-tls-ecdhe-mlkem-05 (agosto de 2026): <https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/>
+- RFC 7748 (X25519), RFC 5869 (HKDF), RFC 8439 (ChaCha20-Poly1305), RFC 8446 (TLS 1.3) e
+  RFC 8448 (exemplos de TLS 1.3): <https://www.rfc-editor.org/>
+
 ## Código
 
 - pq-crystals/kyber, pasta `ref/` (commit `3edd5af`): <https://github.com/pq-crystals/kyber>

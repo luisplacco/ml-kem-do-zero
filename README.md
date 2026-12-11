@@ -33,6 +33,7 @@ repositório mostra.
 | NTT = multiplicação de verdade | comparação com a conta da escola em Z_q[X]/(X²⁵⁶+1) | igual |
 | Código C de referência decifrado | tabela de ζ do `pq-crystals/kyber` recalculada pela fórmula; reduções de Montgomery e Barrett reproduzidas em 16 bits | igual, número a número |
 | Correção do KyberSlash (dez/2023) | as fórmulas sem divisão do código C contra a divisão, em todas as 3.329 entradas | iguais |
+| **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
 
 E o lado do tempo: comparar 1.088 bytes com `==` leva ~44 ns se a diferença está no 1º byte e
 ~80 ns se está no último; o `hmac.compare_digest` não muda com a posição
@@ -49,7 +50,8 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 3. [Decifrando o código C de referência (pq-crystals/kyber)](docs/03-decifrando-pq-crystals.md)
 4. [A notícia de dezembro de 2026, pelas fontes primárias](docs/04-a-noticia-de-dezembro.md)
 5. [Vazamento de tempo: a comparação c == c' e o KyberSlash](docs/05-vazamento-de-tempo.md)
-6. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Referências](docs/referencias.md)
+6. [O híbrido de verdade: X25519MLKEM768 num handshake real](docs/06-hibrido-no-tls.md)
+7. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Referências](docs/referencias.md)
 
 ## Código
 
@@ -59,6 +61,10 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`mlkem/referencia_c.py`](mlkem/referencia_c.py) | a NTT do código C de referência, com aritmética de 16 bits imitando o C |
 | [`mlkem/complexidade.py`](mlkem/complexidade.py) | conta da escola contra NTT, com contagem de multiplicações |
 | [`experimentos/tempo.py`](experimentos/tempo.py) | gera `docs/resultados-tempo.md` |
+| [`mlkem/x25519.py`](mlkem/x25519.py) | X25519 (RFC 7748), a metade clássica do híbrido |
+| [`mlkem/simetricos.py`](mlkem/simetricos.py) | HKDF, ChaCha20 e Poly1305 (RFC 5869 e 8439) |
+| [`mlkem/hibrido.py`](mlkem/hibrido.py), [`mlkem/tls13.py`](mlkem/tls13.py) | X25519MLKEM768 e o começo de um handshake TLS 1.3 |
+| [`experimentos/handshake.py`](experimentos/handshake.py) | handshake real: `python -m experimentos.handshake cloudflare.com` |
 | [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 87 dos 501 vetores do NIST, com a origem fixada |
 | [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
 

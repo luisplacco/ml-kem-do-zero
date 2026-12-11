@@ -1,5 +1,15 @@
 # Histórico
 
+## 0.4.0 (11/12/2026)
+
+- X25519MLKEM768, o híbrido do TLS 1.3 (draft-ietf-tls-ecdhe-mlkem-05), com X25519, HKDF,
+  ChaCha20-Poly1305 e a agenda de chaves do TLS 1.3 escritos do zero e conferidos com as RFCs
+  7748, 5869, 8439 e 8448 (vetores extraídos do texto das RFCs por script).
+- Handshake real com `cloudflare.com` e `google.com`: o 1º registro cifrado decifra, então o
+  segredo híbrido é o mesmo dos servidores. Sessões gravadas e refeitas offline nos testes, com
+  sabotagem de um bit em cada metade do segredo. Fecha a issue #3.
+- Capítulo 6.
+
 ## 0.3.0 (11/12/2026)
 
 - Decapsulamento compara com `hmac.compare_digest` (o `==` vazava onde c e c' diferem) e escolhe

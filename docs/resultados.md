@@ -1,6 +1,6 @@
 # Resultados
 
-Gerado por `experimentos/medir.py` (versão 0.3.0, Python 3.14).
+Gerado por `experimentos/medir.py` (versão 0.4.0, Python 3.14).
 Os tempos são de um notebook comum e mudam de máquina para máquina; as contagens não.
 
 ## 1. Tamanhos
@@ -15,12 +15,12 @@ Os tempos são de um notebook comum e mudam de máquina para máquina; as contag
 
 | Método | multiplicações mod q | tempo em Python puro |
 |---|---:|---:|
-| Conta da escola, O(n²) | 65.536 | 9,0 ms |
-| NTT, O(n log n) | 3.584 | 0,7 ms |
+| Conta da escola, O(n²) | 65.536 | 7,6 ms |
+| NTT, O(n log n) | 3.584 | 0,5 ms |
 
 Detalhe da NTT: NTT de a: 896; NTT de b: 896; 128 produtos de grau 1: 640; NTT inversa: 1.152.
 
-A NTT faz **18,3 vezes menos** multiplicações (e, aqui, ficou 12,5 vezes mais rápida).
+A NTT faz **18,3 vezes menos** multiplicações (e, aqui, ficou 14,5 vezes mais rápida).
 
 ## 3. Quanto da margem de erro o ruído usa
 
