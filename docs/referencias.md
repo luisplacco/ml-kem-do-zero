@@ -20,6 +20,12 @@
 - Eiichiro Fujisaki, Tatsuaki Okamoto. **Secure integration of asymmetric and symmetric
   encryption schemes.** CRYPTO 1999. (A transformação por trás da rejeição implícita.)
 
+## Vazamento de tempo
+
+- Bernstein et al. **KyberSlash: Exploiting secret-dependent division timings in Kyber
+  implementations.** IACR TCHES 2025(2), 209–234. <https://doi.org/10.46586/tches.v2025.i2.209-234>
+  · <https://kyberslash.cr.yp.to/>
+
 ## Código
 
 - pq-crystals/kyber, pasta `ref/` (commit `3edd5af`): <https://github.com/pq-crystals/kyber>

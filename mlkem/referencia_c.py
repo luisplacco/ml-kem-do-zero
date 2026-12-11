@@ -117,6 +117,49 @@ def invntt_c(r: list[int]) -> list[int]:
     return [fqmul(x, f) for x in r]
 
 
+def verify_c(a: bytes, b: bytes) -> int:
+    """`verify()` do verify.c: OU de todos os XORs, sem parar no primeiro diferente.
+    Devolve 0 se iguais e 1 se diferentes."""
+    r = 0
+    for x, y in zip(a, b):
+        r |= x ^ y
+    return ((-r) & 0xFFFFFFFFFFFFFFFF) >> 63
+
+
+def cmov_c(r: bytes, x: bytes, b: int) -> bytes:
+    """`cmov()` do verify.c: copia x sobre r se b == 1, sem desvio."""
+    b = (-b) & 0xFF
+    return bytes(ri ^ (b & (ri ^ xi)) for ri, xi in zip(r, x))
+
+
+# ---------------------------------------------------------------- KyberSlash (dez/2023)
+#
+# Antes de 01/12/2023, poly_tomsg fazia t = (((t << 1) + KYBER_Q/2) / KYBER_Q) & 1: uma
+# divisão de um valor secreto. Em vários processadores a instrução DIV leva um tempo que
+# depende dos números, e isso vazava o texto decifrado (KyberSlash1). Em 29/12/2023 a mesma
+# troca chegou a poly_compress e polyvec_compress (KyberSlash2). A divisão por q virou
+# "multiplica por uma aproximação de 2^s / q e desloca s bits", que leva tempo fixo.
+
+
+def _u32(x: int) -> int:
+    return x & 0xFFFFFFFF
+
+
+def tomsg_sem_divisao(t: int) -> int:
+    """poly_tomsg depois da correção (commit bc8e640): 80635 = floor(2^28 / q)."""
+    return (_u32(_u32((t << 1) + 1665) * 80635) >> 28) & 1
+
+
+def compress4_sem_divisao(u: int) -> int:
+    """poly_compress com 4 bits (ML-KEM-512 e 768), commit 272125f."""
+    return (_u32(_u32((u << 4) + 1665) * 80635) >> 28) & 0xF
+
+
+def compress5_sem_divisao(u: int) -> int:
+    """poly_compress com 5 bits (ML-KEM-1024): 40318 = ceil(2^27 / q)."""
+    return (_u32(_u32((u << 5) + 1664) * 40318) >> 27) & 0x1F
+
+
 def basemul_c(a: tuple[int, int], b: tuple[int, int], zeta: int) -> tuple[int, int]:
     r0 = fqmul(a[1], b[1])
     r0 = fqmul(r0, zeta)

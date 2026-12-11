@@ -1,5 +1,15 @@
 # Histórico
 
+## 0.3.0 (11/12/2026)
+
+- Decapsulamento compara com `hmac.compare_digest` (o `==` vazava onde c e c' diferem) e escolhe
+  o segredo com máscara de bits, como o `cmov` do C. Fecha a issue #1.
+- `verify`, `cmov` e as fórmulas sem divisão do KyberSlash (código C) portadas e testadas em
+  todas as entradas.
+- Capítulo 5 e `experimentos/tempo.py` (medição do `==` contra `compare_digest`).
+- Correção: o FIPS 203 não fala de "tempo constante"; o que ele proíbe é a marca de rejeição
+  sair do algoritmo em qualquer forma.
+
 ## 0.2.0 (10/12/2026)
 
 - Revisão "tr1" dos vetores do NIST: mais 261 casos, todos passando (total: 501). Tabela dos

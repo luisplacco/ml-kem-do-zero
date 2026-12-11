@@ -3,13 +3,15 @@
 Cada função cita o número do algoritmo no FIPS 203 (agosto de 2024). Os nomes
 seguem o padrão para facilitar a leitura lado a lado com o PDF.
 
-AVISO: código de estudo. Não é de tempo constante (Python, desvios condicionais,
-comparação de bytes comum) e não deve proteger nada de verdade.
+AVISO: código de estudo. Não é de tempo constante (o Python e seus inteiros não são) e não
+deve proteger nada de verdade. A comparação do decapsulamento usa hmac.compare_digest
+desde a v0.3.0, mas isso sozinho não torna o resto do código seguro (capítulo 5).
 """
 
 from __future__ import annotations
 
 import hashlib
+import hmac
 from dataclasses import dataclass
 
 N = 256
@@ -293,7 +295,8 @@ def decaps_internal(p: Parametros, dk: bytes, c: bytes, *, detalhe: bool = False
 
     Se o texto cifrado foi adulterado, a recifragem não bate e a função devolve
     J(z || c): um valor pseudoaleatório, em vez de um erro. Quem atacou não
-    descobre se a adulteração "funcionou". Com detalhe=True devolve também se aceitou.
+    descobre se a adulteração "funcionou". Com detalhe=True devolve também se aceitou:
+    isso existe só para os testes e é exatamente o que o padrão proíbe fora deles.
     """
     k = p.k
     dk_pke = dk[:384 * k]
@@ -304,9 +307,24 @@ def decaps_internal(p: Parametros, dk: bytes, c: bytes, *, detalhe: bool = False
     K2, r2 = G(m2 + h)
     K_rejeicao = J(z + c)
     c2 = kpke_encrypt(p, ek_pke, m2, r2)
-    aceitou = c == c2  # o padrão exige comparação em tempo constante; aqui não é
-    K = K2 if aceitou else K_rejeicao
+    # O resultado desta comparação ("implicit reject") é dado intermediário secreto e não pode
+    # sair do algoritmo "em forma nenhuma" (FIPS 203, texto do Alg. 18 e seção 3.3). Um tempo
+    # que dependa de onde c e c2 diferem seria uma forma de sair. O "==" do Python para no
+    # primeiro byte diferente; compare_digest olha todos.
+    aceitou = hmac.compare_digest(c, c2)
+    K = escolher_sem_desvio(aceitou, K2, K_rejeicao)
     return (K, aceitou) if detalhe else K
+
+
+def escolher_sem_desvio(condicao: bool, se_sim: bytes, se_nao: bytes) -> bytes:
+    """A ideia do cmov() do código C: escolher com máscara de bits, sem "if".
+
+    mascara = 0xFF se condicao, senão 0x00; resultado = se_nao XOR (mascara AND (se_nao XOR se_sim)).
+    Em C isso evita um desvio que o processador poderia prever (e vazar). Em Python é só
+    ilustração: o próprio interpretador tem desvios por dentro.
+    """
+    mascara = -int(condicao) & 0xFF
+    return bytes(n ^ (mascara & (n ^ s)) for s, n in zip(se_sim, se_nao))
 
 
 # ------------------------------------------------------------ checagens de entrada (seção 7)

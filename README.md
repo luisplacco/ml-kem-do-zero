@@ -5,8 +5,9 @@ Estudo, em português, do **ML-KEM** (padrão FIPS 203 do NIST, agosto de 2024):
 navegadores modernos. Ele foi escrito aqui **do zero, em Python puro, direto do texto do
 padrão**, e conferido contra os vetores de teste oficiais do NIST.
 
-> ⚠️ **Código de estudo.** Não é de tempo constante (Python, desvios condicionais e a
-> comparação de bytes comum vazam tempo) e não foi auditado. Não use para proteger nada de
+> ⚠️ **Código de estudo.** Não é de tempo constante: a comparação do decapsulamento usa
+> `hmac.compare_digest` desde a v0.3.0, mas o Python em si não é
+> ([capítulo 5](docs/05-vazamento-de-tempo.md)). Também não foi auditado. Não use para proteger nada de
 > verdade. Para isso existem bibliotecas mantidas (OpenSSL 3.5+, BoringSSL, liboqs, Go 1.24+).
 
 ## Por que agora
@@ -31,6 +32,11 @@ repositório mostra.
 | O teste não passa por acaso | tirar o byte de domínio do FIPS 203 (voltar ao Kyber da rodada 3) ou errar **um** ζ | 0 de 25 |
 | NTT = multiplicação de verdade | comparação com a conta da escola em Z_q[X]/(X²⁵⁶+1) | igual |
 | Código C de referência decifrado | tabela de ζ do `pq-crystals/kyber` recalculada pela fórmula; reduções de Montgomery e Barrett reproduzidas em 16 bits | igual, número a número |
+| Correção do KyberSlash (dez/2023) | as fórmulas sem divisão do código C contra a divisão, em todas as 3.329 entradas | iguais |
+
+E o lado do tempo: comparar 1.088 bytes com `==` leva ~44 ns se a diferença está no 1º byte e
+~80 ns se está no último; o `hmac.compare_digest` não muda com a posição
+([resultados de tempo](docs/resultados-tempo.md)).
 
 E o tema de sempre, complexidade: multiplicar dois polinômios de grau 255 custa **65.536**
 multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n)), 18 vezes menos
@@ -42,7 +48,8 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 2. [NTT: multiplicar polinômios em O(n log n)](docs/02-ntt.md)
 3. [Decifrando o código C de referência (pq-crystals/kyber)](docs/03-decifrando-pq-crystals.md)
 4. [A notícia de dezembro de 2026, pelas fontes primárias](docs/04-a-noticia-de-dezembro.md)
-5. [Resultados](docs/resultados.md) · [Referências](docs/referencias.md)
+5. [Vazamento de tempo: a comparação c == c' e o KyberSlash](docs/05-vazamento-de-tempo.md)
+6. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Referências](docs/referencias.md)
 
 ## Código
 
@@ -51,6 +58,7 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`mlkem/nucleo.py`](mlkem/nucleo.py) | o padrão inteiro, um algoritmo por função (Alg. 3 a 18 e seção 7), com o número do algoritmo em cada uma |
 | [`mlkem/referencia_c.py`](mlkem/referencia_c.py) | a NTT do código C de referência, com aritmética de 16 bits imitando o C |
 | [`mlkem/complexidade.py`](mlkem/complexidade.py) | conta da escola contra NTT, com contagem de multiplicações |
+| [`experimentos/tempo.py`](experimentos/tempo.py) | gera `docs/resultados-tempo.md` |
 | [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 87 dos 501 vetores do NIST, com a origem fixada |
 | [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
 
