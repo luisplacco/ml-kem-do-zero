@@ -42,7 +42,9 @@ repositório mostra.
 | **SLH-DSA (FIPS 205): chaves, assinatura e verificação** | **1.248 vetores do NIST**: os 12 conjuntos (SHA2 e SHAKE, "s" e "f"), assinatura determinística e com aleatoriedade, pura e pré-hash, 6 tipos de assinatura inválida (R, FORS ou hiperárvore adulterados, mensagem trocada, curta ou longa demais) | 1.248 de 1.248 |
 | Por que WOTS+ é de uma vez só | uma chave WOTS+ assinando 1 a 6 mensagens; 100.000 alvos sorteados | com 1 a 3, nenhum forjável (nesta chave); com 4, 21; com 6, 115, e a forjada passa na verificação ([capítulo 11](docs/11-slh-dsa.md)) |
 | Atacar um LWE de brinquedo | LLL em inteiros exatos (bases conferidas com frações) e ataque primal, com q = 3.329 e η = 2 como no ML-KEM | acha o segredo até n = 70; começa a falhar em n = 75 (2 de 3) e 1 de 3 em n = 80 ([capítulo 8](docs/08-lwe-de-brinquedo.md)) |
+| O BKZ na fronteira por tamanho | as 3 instâncias que o LLL não resolveu em n = 75 e n = 80, agora com BKZ-10 | o BKZ-10 acha as três; levou de 28 a 56 min cada, de 13 a 33 vezes o LLL ([capítulo 10](docs/10-bkz.md)) |
 | **Taxa de falha: a Tabela 1 do FIPS 203** | distribuição exata do erro de decifração, por convolução, contra o script dos autores do Kyber e contra o K-PKE com parâmetros de brinquedo | 2^−138,77, 2^−164,81 e 2^−174,76, os números do padrão, contando como falha o erro +832 (que só derruba o bit 1); o script dos autores não conta e dá 0,4 bit a menos ([capítulo 12](docs/12-taxa-de-falha.md)) |
+| **Escolher a cifragem que falha mais** | chance de falha condicionada ao ruído de cada cifragem, em 1.200 cifragens sorteadas; e a mesma cifragem contra 40.000 chaves, no K-PKE de brinquedo | a cifragem típica falha muito menos que a média, e quase toda a chance vem de uma fração minúscula delas; a escolha não diminui o trabalho total, só troca trabalho local por consultas ([capítulo 13](docs/13-escolher-a-cifragem.md)) |
 | BKZ contra LLL nas mesmas instâncias | BKZ com enumeração de Schnorr–Euchner, blocos 10, 15 e 20; n = 30 e ruído crescente | o LLL para numa razão (vetor típico ÷ segredo) perto de 2; o BKZ-20 acha 3 de 3 com razão 1,23 ([capítulo 10](docs/10-bkz.md)) |
 | **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
 | **Peças da identidade do servidor** | Finished (RFC 8448 e os dois servidores), CertificateVerify com ECDSA P-256 do zero (10 vetores da RFC 6979), nome no certificado e assinatura do intermediário | as peças conferem; **sem** raiz confiável, ainda não seguram um intermediário ativo ([capítulo 9](docs/09-quem-e-o-servidor.md)) |
@@ -69,6 +71,7 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 10. [BKZ: o LLL com blocos](docs/10-bkz.md)
 11. [SLH-DSA: assinatura só com hash](docs/11-slh-dsa.md)
 12. [A taxa de falha: refazendo a Tabela 1 do FIPS 203](docs/12-taxa-de-falha.md)
+13. [Escolher a cifragem que falha mais](docs/13-escolher-a-cifragem.md)
 12. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Resultados do ML-DSA](docs/resultados-mldsa.md) · [Resultados do LWE](docs/resultados-lwe.md) · [Resultados do BKZ](docs/resultados-bkz.md) · [Resultados do SLH-DSA](docs/resultados-slhdsa.md) · [Referências](docs/referencias.md)
 
 ## Código
@@ -91,8 +94,11 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`mlkem/reticulado.py`](mlkem/reticulado.py) | LLL em inteiros exatos, o ataque primal a LWE de brinquedo e um BKZ simples |
 | [`experimentos/lwe.py`](experimentos/lwe.py) | gera `docs/resultados-lwe.md` (fronteira do ataque por tamanho e por ruído, fator δ) |
 | [`experimentos/bkz.py`](experimentos/bkz.py) | gera `docs/resultados-bkz.md` (LLL contra BKZ-10/15/20 nas mesmas instâncias, δ de cada um) |
+| [`experimentos/bkz_tamanho.py`](experimentos/bkz_tamanho.py) | gera `docs/resultados-bkz-tamanho.md` (o BKZ onde o LLL falha por tamanho; remonta a tabela do log se a rodada for interrompida) |
 | [`mlkem/falhas.py`](mlkem/falhas.py) | distribuição exata do erro de decifração e a taxa de falha, com as três regras de fronteira |
 | [`experimentos/falhas.py`](experimentos/falhas.py) | gera `docs/resultados-falhas.md` (Tabela 1, K-PKE de brinquedo, onde a conta erra) |
+| [`mlkem/boosting.py`](mlkem/boosting.py) | a chance de falha condicionada ao ruído de uma cifragem, e a referência extrema |
+| [`experimentos/boosting.py`](experimentos/boosting.py) | gera `docs/resultados-boosting.md` (variação entre cifragens, orçamento de consultas, prova no K-PKE) |
 | [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 87 dos 501 vetores do NIST, com a origem fixada |
 | [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
 

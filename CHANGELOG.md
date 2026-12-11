@@ -1,5 +1,28 @@
 # Histórico
 
+## 0.11.0 (11/12/2026)
+
+- Capítulo 10, seção nova: a fronteira por **tamanho** do capítulo 8, agora com BKZ
+  (`experimentos/bkz_tamanho.py`). Fecha a issue #8.
+  - o BKZ-10 acha as 3 instâncias que o LLL não resolveu (uma em n = 75, duas em n = 80); o BKZ-20
+    não precisou entrar;
+  - o preço: de 28 a 56 min por redução, de 13 a 33 vezes o LLL, na dimensão 161;
+  - n = 85 e n = 90 ficaram de fora (a rodada passou de 3 h), então a fronteira do BKZ-10 por tamanho
+    está acima de 80 e não foi localizada.
+- Capítulo 13: a chance de falha **de uma cifragem específica** (`mlkem/boosting.py`). Quem cifra
+  conhece r, e1, e2 e a chave pública, logo conhece os pesos que multiplicam o ruído da chave; a
+  distribuição do erro sai pela mesma convolução do capítulo 12, com pesos. Fecha a issue #10.
+  - a cifragem típica falha muito menos que a média: quase toda a chance de falha do ML-KEM vem de
+    uma fração minúscula das cifragens, e é disso que o *failure boosting* (D'Anvers et al., PKC
+    2019) tenta se aproveitar;
+  - escolher cifragens **não** diminui o trabalho total (1/E[q·1{q ≥ θ}] ≥ 1/E[q]): troca trabalho
+    local por consultas ao dono da chave, que é o recurso escasso;
+  - com os pesos todos no máximo — caso que nenhuma cifragem alcança — a chance ainda exige milhões
+    de consultas no ML-KEM-768;
+  - sem compressão a chance é **exatamente zero** nos brinquedos: é c_u que abre a porta.
+- `experimentos/boosting.py` gera `docs/resultados-boosting.md`, com a conta condicionada posta à
+  prova: a mesma cifragem contra 10.000 chaves novas, num brinquedo com o d_u do ML-KEM de verdade.
+
 ## 0.10.0 (11/12/2026)
 
 - Capítulo 12: a taxa de falha de decifração do ML-KEM refeita do zero (`mlkem/falhas.py`), pela

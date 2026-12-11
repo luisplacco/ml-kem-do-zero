@@ -80,6 +80,27 @@ O BKZ-15 saiu um pouco **pior** que o BKZ-10 neste reticulado. Não é contradi�
 e cada um para num ponto diferente (sem mudança numa volta inteira, ou 20 voltas). Com mais
 sorteios, a média deveria ordenar os três; com um, a diferença entre 1,0131 e 1,0137 é ruído.
 
+## A outra fronteira: pelo tamanho
+
+O capítulo 8 tem duas fronteiras. A do ruído, que é a da tabela acima, e a do **tamanho**: com o
+ruído fixo em η = 2, como no ML-KEM, o LLL acha o segredo até n = 70, acerta 2 de 3 em n = 75 e 1 de
+3 em n = 80. Nas mesmas instâncias (`experimentos/bkz_tamanho.py`, resultados em
+[`docs/resultados-bkz-tamanho.md`](resultados-bkz-tamanho.md)):
+
+| n = m | dimensão | LLL | BKZ-10 onde o LLL falhou |
+|---:|---:|---|---|
+| 75 | 151 | acha 2 de 3 | acha a que faltava |
+| 80 | 161 | acha 1 de 3 | acha as 2 que faltavam |
+
+O BKZ-10 fecha as três lacunas: nas duas dimensões, as instâncias que o LLL não resolveu ele
+resolveu, e o BKZ-20 nem precisou entrar. O preço é tempo: cada uma dessas reduções levou de 28 a 56
+minutos, contra uns 2 minutos do LLL — de 13 a 33 vezes mais, numa dimensão (161) que ainda é 6 vezes
+menor que a do ataque ao ML-KEM-512 (1.025).
+
+n = 85 e n = 90 ficaram de fora por isso mesmo: a rodada já tinha passado de 3 horas. A fronteira do
+BKZ-10 por tamanho, portanto, está **acima de 80** e não foi localizada — este capítulo mostra que
+ela se move, não onde ela para.
+
 ## E o ML-KEM, de novo
 
 No capítulo 8, extrapolando o δ do LLL para a dimensão 1.537 do ML-KEM-768, δ^d dava entre 4·10¹⁰ e

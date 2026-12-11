@@ -56,12 +56,15 @@ def _podar(dist: dict[int, float]) -> dict[int, float]:
     return {x: p for x, p in dist.items() if p > PISO}
 
 
-def somar(a: dict[int, float], b: dict[int, float]) -> dict[int, float]:
+def somar(a: dict[int, float], b: dict[int, float], piso: float = PISO) -> dict[int, float]:
     """Distribuição de X + Y, X e Y independentes (convolução).
 
     Cada termo c[k] = Σ a[i]·b[k − i] é um produto escalar entre um pedaço de a e um pedaço de b
     invertido, feito por math.sumprod (em C, com acumulação mais precisa que a soma comum; antes do
-    Python 3.12, por math.fsum)."""
+    Python 3.12, por math.fsum).
+
+    `piso` descarta valores pequenos: sobe-se o piso quando a conta é mais grossa que 2^-180 e a
+    distribuição é larga (ver mlkem/boosting.py), porque o custo é o produto das larguras."""
     a0, b0 = min(a), min(b)
     la, lb = max(a) - a0 + 1, max(b) - b0 + 1
     va = [a.get(a0 + i, 0.0) for i in range(la)]
@@ -70,7 +73,7 @@ def somar(a: dict[int, float], b: dict[int, float]) -> dict[int, float]:
     for k in range(la + lb - 1):
         i0, i1 = max(0, k - lb + 1), min(k, la - 1)
         valor = _produto_escalar(va[i0:i1 + 1], vb_inv[lb - 1 - k + i0:lb - k + i1])
-        if valor > PISO:
+        if valor > piso:
             saida[a0 + b0 + k] = valor
     return saida
 
@@ -84,16 +87,16 @@ def multiplicar(a: dict[int, float], b: dict[int, float]) -> dict[int, float]:
     return _podar(saida)
 
 
-def soma_de_copias(dist: dict[int, float], vezes: int) -> dict[int, float]:
+def soma_de_copias(dist: dict[int, float], vezes: int, piso: float = PISO) -> dict[int, float]:
     """Distribuição da soma de `vezes` cópias independentes (quadrados sucessivos)."""
     resultado = {0: 1.0}
     potencia = dist
     while vezes:
         if vezes & 1:
-            resultado = somar(resultado, potencia)
+            resultado = somar(resultado, potencia, piso)
         vezes >>= 1
         if vezes:
-            potencia = somar(potencia, potencia)
+            potencia = somar(potencia, potencia, piso)
     return resultado
 
 

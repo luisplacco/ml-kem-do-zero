@@ -69,7 +69,7 @@
 - Jan-Pieter D'Anvers, Qian Guo, Thomas Johansson, Alexander Nilsson, Frederik Vercauteren, Ingrid
   Verbauwhede. **Decryption failure attacks on IND-CCA secure lattice-based schemes.** PKC 2019.
   LNCS 11443, p. 565–598. <https://doi.org/10.1007/978-3-030-17259-6_19> (Por que a taxa de falha
-  tem de ser tão pequena.)
+  tem de ser tão pequena, e o *failure boosting* do capítulo 13.)
 
 ## Código
 
