@@ -11,6 +11,8 @@ Este capítulo resume só o que as fontes primárias dizem. Fontes lidas em 10/1
 - Trail of Bits, *Answering your questions about Anthropic's lattice cryptography results*
   (01/12/2026): <https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/>
 - Repositório dos artigos: <https://github.com/anthropics/formal-math/tree/lattice-papers/lattices>
+- Cloudflare, *Post-quantum cryptography is still safe* (01/12/2026, atualizado em 03/12):
+  <https://blog.cloudflare.com/pq-is-still-safe/>
 
 ## O que foi afirmado
 
@@ -40,6 +42,13 @@ Este capítulo resume só o que as fontes primárias dizem. Fontes lidas em 10/1
   Lean e um segundo verificador independente).
 - Revisão por pares e verificação independente por pessoas: **não informadas** nas fontes
   lidas.
+
+## E a adoção?
+
+No mesmo dia a Cloudflare publicou que a criptografia pós-quântica continua segura e que
+73 % do tráfego de pessoas que chega à rede dela já usa criptografia pós-quântica. Dois dias
+depois anunciou o "Project Quantum Leap", com a meta de ficar toda pós-quântica em 2027
+(<https://blog.cloudflare.com/project-quantum-leap/>).
 
 ## Também nas notícias
 

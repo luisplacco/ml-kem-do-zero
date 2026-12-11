@@ -1,7 +1,9 @@
-"""Vetores oficiais do NIST (ACVP) para ML-KEM. Amostra de 60 casos em vetores/acvp-amostra.json.
+"""Vetores oficiais do NIST (ACVP) para ML-KEM. Amostra em vetores/acvp-amostra.json.
 
-O conjunto completo (240 casos) passou em 10/12/2026; para rodá-lo de novo, aponte a
-variável de ambiente ACVP_DIR para a pasta com os internalProjection.json originais.
+Os conjuntos completos (240 casos da pasta principal e 261 da revisão tr1) passaram em
+10/12/2026. Para rodá-los de novo, aponte a variável de ambiente ACVP_DIR para uma pasta com
+os internalProjection.json renomeados como ML-KEM-keyGen-FIPS203.json,
+ML-KEM-encapDecap-FIPS203.json e ML-KEM-encapDecap-FIPS203-tr1.json.
 """
 
 import json
@@ -18,7 +20,8 @@ AMOSTRA = json.loads((Path(__file__).parent.parent / "vetores" / "acvp-amostra.j
 def casos():
     for g in AMOSTRA["grupos"]:
         for t in g["casos"]:
-            yield pytest.param(g["funcao"], g["parametros"], t, id=f'{g["funcao"]}-{g["parametros"]}-{t["tcId"]}')
+            rev = "-tr1" if g.get("revisao") == "tr1" else ""
+            yield pytest.param(g["funcao"], g["parametros"], t, id=f'{g["funcao"]}{rev}-{g["parametros"]}-{t["tcId"]}')
 
 
 def conferir(funcao, nome, t):
@@ -32,8 +35,9 @@ def conferir(funcao, nome, t):
         return K == b("k") and c == b("c")
     if funcao == "decapsulation":
         # Com texto cifrado adulterado (testPassed = False) o NIST espera o K da rejeição implícita.
+        # A revisão tr1 não traz testPassed: só o K esperado.
         K, aceitou = M.decaps_internal(p, b("dk"), b("c"), detalhe=True)
-        return K == b("k") and aceitou == t["testPassed"]
+        return K == b("k") and ("testPassed" not in t or aceitou == t["testPassed"])
     if funcao == "decapsulationKeyCheck":
         return M.checar_chave_decapsulamento(p, b("dk")) == t["testPassed"]
     if funcao == "encapsulationKeyCheck":
@@ -50,12 +54,17 @@ def test_amostra_acvp(funcao, nome, t):
 def test_conjunto_completo():
     base = Path(os.environ["ACVP_DIR"])
     total = 0
-    for arquivo, func_fixa in (("ML-KEM-keyGen-FIPS203.json", "keyGen"), ("ML-KEM-encapDecap-FIPS203.json", None)):
+    arquivos = (
+        ("ML-KEM-keyGen-FIPS203.json", "keyGen"),
+        ("ML-KEM-encapDecap-FIPS203.json", None),
+        ("ML-KEM-encapDecap-FIPS203-tr1.json", None),
+    )
+    for arquivo, func_fixa in arquivos:
         for g in json.loads((base / arquivo).read_text())["testGroups"]:
             for t in g["tests"]:
-                assert conferir(func_fixa or g["function"], g["parameterSet"], t), t["tcId"]
+                assert conferir(func_fixa or g["function"], g["parameterSet"], t), (arquivo, t["tcId"])
                 total += 1
-    assert total == 240
+    assert total == 240 + 261
 
 
 def test_sabotagem_byte_de_dominio(monkeypatch):

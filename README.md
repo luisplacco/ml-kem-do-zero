@@ -15,8 +15,8 @@ padrão**, e conferido contra os vetores de teste oficiais do NIST.
   reticulados (*lattices*), a base do ML-KEM. A comunidade se dividiu entre "não quebra
   nada" e "acelerem a migração". O [capítulo 4](docs/04-a-noticia-de-dezembro.md) resume o
   que as fontes primárias dizem.
-- Segundo o Cloudflare Radar (fevereiro de 2026), **mais de 60 %** do tráfego TLS de
-  pessoas que chega à Cloudflare já usa ML-KEM híbrido.
+- Segundo a própria Cloudflare (blog, 01/12/2026), **73 %** do tráfego de pessoas que chega à
+  rede dela já usa criptografia pós-quântica (em março de 2026 eram mais de 60 %).
 
 Muita gente está discutindo o ML-KEM; pouca gente viu o que tem dentro dele. É isso que este
 repositório mostra.
@@ -26,7 +26,8 @@ repositório mostra.
 | O quê | Como | Resultado |
 |---|---|---|
 | Geração de chaves, encapsulamento, decapsulamento e checagens de chave | **240 vetores oficiais do NIST** (ACVP), nos três conjuntos de parâmetros | 240 de 240 |
-| Rejeição implícita | vetores com texto cifrado adulterado: o segredo devolvido tem de ser o pseudoaleatório J(z‖c) | 15 de 15 |
+| Casos difíceis da revisão "tr1" do NIST | **261 vetores** a mais, 126 deles de decapsulamento com nomes como *m' mismatch - off by one term* | 261 de 261 |
+| Rejeição implícita | textos cifrados adulterados: o segredo devolvido tem de ser o pseudoaleatório J(z‖c) | 81 de 81 |
 | O teste não passa por acaso | tirar o byte de domínio do FIPS 203 (voltar ao Kyber da rodada 3) ou errar **um** ζ | 0 de 25 |
 | NTT = multiplicação de verdade | comparação com a conta da escola em Z_q[X]/(X²⁵⁶+1) | igual |
 | Código C de referência decifrado | tabela de ζ do `pq-crystals/kyber` recalculada pela fórmula; reduções de Montgomery e Barrett reproduzidas em 16 bits | igual, número a número |
@@ -50,7 +51,7 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`mlkem/nucleo.py`](mlkem/nucleo.py) | o padrão inteiro, um algoritmo por função (Alg. 3 a 18 e seção 7), com o número do algoritmo em cada uma |
 | [`mlkem/referencia_c.py`](mlkem/referencia_c.py) | a NTT do código C de referência, com aritmética de 16 bits imitando o C |
 | [`mlkem/complexidade.py`](mlkem/complexidade.py) | conta da escola contra NTT, com contagem de multiplicações |
-| [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 60 dos 240 vetores do NIST, com a origem fixada |
+| [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 87 dos 501 vetores do NIST, com a origem fixada |
 | [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
 
 ```python
@@ -67,13 +68,14 @@ assert K1 == K2                     # os dois têm o mesmo segredo de 32 bytes
 ```bash
 python -m venv .venv
 .venv/bin/pip install pytest        # no Windows: .venv\Scripts\pip install pytest
-.venv/bin/python -m pytest          # testes (a amostra de 60 vetores do NIST)
+.venv/bin/python -m pytest          # testes (a amostra de 87 vetores do NIST)
 .venv/bin/python -m experimentos.medir
 ```
 
-Para rodar os 240 vetores, baixe os `internalProjection.json` das pastas `ML-KEM-keyGen-FIPS203`
-e `ML-KEM-encapDecap-FIPS203` do [ACVP-Server](https://github.com/usnistgov/ACVP-Server) e aponte
-`ACVP_DIR` para a pasta deles.
+Para rodar os 501 vetores, baixe os `internalProjection.json` das pastas `ML-KEM-keyGen-FIPS203`,
+`ML-KEM-encapDecap-FIPS203` e `ML-KEM-encapDecap-FIPS203-tr1` do
+[ACVP-Server](https://github.com/usnistgov/ACVP-Server), renomeie cada um com o nome da pasta
+(`ML-KEM-keyGen-FIPS203.json` etc.) e aponte `ACVP_DIR` para onde estão.
 
 Só a biblioteca padrão do Python (o `hashlib` já tem SHA3 e SHAKE). Python 3.10 ou mais novo.
 

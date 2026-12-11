@@ -59,8 +59,29 @@ observa as respostas pode aprender a chave privada. A defesa do ML-KEM:
    que depende de um segredo `z` dela, em vez de um erro.
 
 Quem atacou não sabe se "deu certo": recebe sempre 32 bytes de aparência aleatória. Os
-vetores do NIST testam isso com 15 textos cifrados adulterados
-(`decaps_internal`, Algoritmo 18).
+vetores do NIST testam isso com textos cifrados adulterados (`decaps_internal`, Algoritmo 18).
+
+### Os casos difíceis da revisão "tr1"
+
+O NIST mantém uma segunda pasta de vetores, `ML-KEM-encapDecap-FIPS203-tr1`, com 126 casos
+de decapsulamento a mais. Os motivos vêm escritos em cada caso:
+
+| Motivo (como o NIST escreve) | Casos | O que o código daqui fez |
+|---|---:|---|
+| `valid decapsulation` | 30 | aceitou; K bate |
+| `modified ciphertext` | 30 | rejeitou (devolveu J(z‖c)); K bate |
+| `decrypt pass decapsulation fail` | 30 | aceitou; K bate |
+| `m' mismatch - off by one term` | 15 | rejeitou; K bate |
+| `m' mismatch - off by many terms` | 15 | rejeitou; K bate |
+| `m' mismatch - off by one value in one term` | 6 | rejeitou; K bate |
+
+"Off by one term" quer dizer que a recifragem difere do texto recebido por **um único
+coeficiente**: a comparação `c == c'` tem de olhar o texto cifrado inteiro, byte a byte.
+Uma implementação que comparasse só um pedaço (ou só o hash) aceitaria esse caso.
+
+Uma curiosidade dos dados: nos 36 casos `m' mismatch`, o `dk` usado não é o que sai da
+semente `(d, z)` gravada no mesmo caso (nos outros 90, é). O teste daqui usa o `dk` dado,
+como manda o vetor.
 
 ## O byte que mudou do Kyber para o ML-KEM
 

@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.2.0 (10/12/2026)
+
+- Revisão "tr1" dos vetores do NIST: mais 261 casos, todos passando (total: 501). Tabela dos
+  casos difíceis de rejeição implícita no capítulo 1.
+- Amostra no repositório passa de 60 para 87 casos (um de cada motivo da tr1).
+- README: número de adoção atualizado com a fonte primária (Cloudflare, 73 % em 01/12/2026).
+
 ## 0.1.0 (10/12/2026)
 
 - ML-KEM completo (FIPS 203, Alg. 3 a 18 e checagens da seção 7) em Python puro.

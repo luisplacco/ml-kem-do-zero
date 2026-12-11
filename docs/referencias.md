@@ -5,8 +5,8 @@
 - NIST. **FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard.** Agosto de 2024.
   <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf>
 - NIST ACVP-Server, vetores `ML-KEM-keyGen-FIPS203` e `ML-KEM-encapDecap-FIPS203`
-  (commit `c719d09`). <https://github.com/usnistgov/ACVP-Server>
-  (Há também uma pasta `ML-KEM-encapDecap-FIPS203-tr1`; aqui foi usada a principal.)
+  (commit `c719d09`), mais a revisão `ML-KEM-encapDecap-FIPS203-tr1` (261 casos, todos
+  diferentes dos da pasta principal). <https://github.com/usnistgov/ACVP-Server>
 
 ## Artigos
 
@@ -30,6 +30,8 @@
 - Trail of Bits (01/12/2026):
   <https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/>
 - Artigos e formalização em Lean: <https://github.com/anthropics/formal-math/tree/lattice-papers/lattices>
+- Cloudflare, *Post-quantum cryptography is still safe* (01/12/2026): <https://blog.cloudflare.com/pq-is-still-safe/>
+- Cloudflare, *Project Quantum Leap* (03/12/2026): <https://blog.cloudflare.com/project-quantum-leap/>
 - Cloudflare Radar, criptografia pós-quântica: <https://radar.cloudflare.com/post-quantum>
 - InfoQ, Cloudflare e IPsec pós-quântico (março de 2026):
   <https://www.infoq.com/news/2026/03/cloudflare-post-quantum-ipsec>

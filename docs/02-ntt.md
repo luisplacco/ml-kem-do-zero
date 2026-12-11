@@ -40,8 +40,8 @@ em 128 fatores de **grau 2**, X² − γᵢ. Por isso:
 | NTT inversa (+ 256 da escala final por 128⁻¹ = 3.303) | 1.152 |
 | **Total** | **3.584** |
 
-Contra 65.536 da conta da escola: **18 vezes menos**. Em Python puro a NTT ficou cerca de
-14 vezes mais rápida ([resultados](resultados.md)). E, no ML-KEM de verdade, a vantagem é
+Contra 65.536 da conta da escola: **18 vezes menos**. Em Python puro a NTT ficou entre
+14 e 15 vezes mais rápida, conforme a execução ([resultados](resultados.md)). E, no ML-KEM de verdade, a vantagem é
 maior: a matriz pública `A` já é sorteada direto no "domínio da NTT" (`SampleNTT`), e as
 chaves ficam guardadas lá, então muitas transformadas nem precisam ser feitas.
 
