@@ -1,5 +1,18 @@
 # Histórico
 
+## 0.6.0 (11/12/2026)
+
+- Capítulo 8: ataque primal (embutimento de Kannan + LLL exato) a LWE de brinquedo com q = 3.329 e
+  η = 2. O LLL acha o segredo em todos os sorteios até n = 70, em 2 de 3 com n = 75 e em 1 de 3 com
+  n = 80. Com n = 30 fixo, falha a partir de η ≈ 96. Fecha a issue #4.
+- `experimentos/lwe.py`: as duas fronteiras, a razão entre o segredo e o vetor "típico" (heurística
+  gaussiana) e o fator δ medido do LLL (1,016 a 1,019).
+- Correção: o ataque só aceita um vetor **curto**. A "conferência" b − A·s − e ≡ 0 (mod q) vale para
+  qualquer vetor com última coordenada ±1 e não provava nada. A versão antiga contava como falha um
+  caso em que o segredo estava na base.
+- Entra também um BKZ simples em `mlkem/reticulado.py` (enumeração de Schnorr–Euchner e inserção por
+  matriz unimodular), já testado, ainda sem capítulo: issue #6.
+
 ## 0.5.0 (11/12/2026)
 
 - ML-DSA (FIPS 204) do zero em `mlkem/mldsa.py`: os 615 vetores do NIST passam (75 de geração

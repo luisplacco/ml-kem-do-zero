@@ -104,6 +104,113 @@ def eh_lll_reduzida(base: list[list[int]], delta: Fraction = Fraction(99, 100)) 
     return tamanho and lovasz
 
 
+# ------------------------------------------------------------------ BKZ
+
+
+def _gso_float(base: list[list[int]]) -> tuple[list[list[float]], list[float]]:
+    """μ e |b*_i|² em ponto flutuante. Só GUIA a enumeração: a base devolvida sai sempre do LLL exato."""
+    estrela: list[list[float]] = []
+    mu = [[0.0] * len(base) for _ in base]
+    normas: list[float] = []
+    for i, v in enumerate(base):
+        w = [float(x) for x in v]
+        for j in range(i):
+            mu[i][j] = sum(a * b for a, b in zip(v, estrela[j])) / normas[j]
+            w = [a - mu[i][j] * b for a, b in zip(w, estrela[j])]
+        estrela.append(w)
+        normas.append(sum(a * a for a in w))
+    return mu, normas
+
+
+def _enumerar(mu: list[list[float]], normas: list[float], k: int, h: int, raio: float) -> list[int] | None:
+    """Vetor mais curto do bloco projetado π_k(b_k, ..., b_{h-1}) com norma² < raio (Schnorr–Euchner).
+
+    Em coordenadas de b*_i, o vetor Σ x_j b_j projetado tem componente x_i + Σ_{j>i} μ_{j,i} x_j.
+    Busca em profundidade do último índice para o primeiro, testando primeiro o inteiro mais
+    próximo do centro e se afastando para os dois lados, e corta o galho assim que a soma parcial
+    passa do melhor achado."""
+    n = h - k
+    melhor: list = [raio, None]
+    x = [0] * n
+
+    def descer(i: int, parcial: float) -> None:
+        c = -sum(mu[k + j][k + i] * x[j] for j in range(i + 1, n))
+        centro = round(c)
+        for passo, inicio in ((1, centro), (-1, centro - 1)):
+            xi = inicio
+            while True:
+                d2 = parcial + normas[k + i] * (xi - c) ** 2
+                if d2 >= melhor[0]:
+                    break
+                x[i] = xi
+                if i == 0:
+                    if any(x):
+                        melhor[0], melhor[1] = d2, list(x)
+                else:
+                    descer(i - 1, d2)
+                xi += passo
+        x[i] = 0
+
+    descer(n - 1, 0.0)
+    return melhor[1]
+
+
+def _unimodular_com_primeira_linha(x: list[int]) -> list[list[int]]:
+    """Matriz inteira de determinante ±1 cuja 1ª linha é x (mdc(x) = 1).
+
+    Leva x a e_1 com operações de coluna do algoritmo de Euclides estendido e guarda a inversa
+    delas: se x·V = e_1, então a 1ª linha de V⁻¹ é x."""
+    n = len(x)
+    x = list(x)
+    W = [[int(i == j) for j in range(n)] for i in range(n)]
+    for j in range(1, n):
+        if x[j] == 0:
+            continue
+        a, b = x[0], x[j]
+        # euclides estendido: u·a + v·b = g
+        r0, r1, u0, u1, v0, v1 = a, b, 1, 0, 0, 1
+        while r1:
+            q = r0 // r1
+            r0, r1, u0, u1, v0, v1 = r1, r0 - q * r1, u1, u0 - q * u1, v1, v0 - q * v1
+        g, u, v = r0, u0, v0
+        # coluna: [a, b]·[[u, -b/g], [v, a/g]] = [g, 0]; inversa: [[a/g, b/g], [-v, u]] nas linhas 0 e j
+        W[0], W[j] = ([(a // g) * p + (b // g) * q_ for p, q_ in zip(W[0], W[j])],
+                      [-v * p + u * q_ for p, q_ in zip(W[0], W[j])])
+        x[0], x[j] = g, 0
+    if x[0] == -1:
+        W[0] = [-c for c in W[0]]
+    elif x[0] != 1:
+        raise ValueError("coeficientes com mdc diferente de 1")
+    return W
+
+
+def bkz(base: list[list[int]], beta: int, delta: Fraction = Fraction(99, 100), voltas_max: int = 20) -> list[list[int]]:
+    """BKZ (Schnorr e Euchner, 1994) com blocos de tamanho beta. beta = 2 é praticamente o LLL.
+
+    Em cada posição k acha o vetor mais curto do bloco projetado k..k+beta-1 e, se ele for
+    mais curto que b*_k, põe na posição k e roda o LLL exato até o fim do bloco. Para quando uma
+    volta inteira não muda nada (ou depois de voltas_max voltas)."""
+    b = lll(base, delta)
+    d = len(b)
+    for _ in range(voltas_max):
+        mudou = False
+        mu, normas = _gso_float(b)  # só muda quando há inserção
+        for k in range(d - 1):
+            h = min(k + beta, d)
+            x = _enumerar(mu, normas, k, h, 0.99 * normas[k])
+            if x is None:
+                continue
+            W = _unimodular_com_primeira_linha(x)
+            bloco = b[k:h]
+            novo = [[sum(w * v[c] for w, v in zip(linha, bloco)) for c in range(len(bloco[0]))] for linha in W]
+            b = lll(b[:k] + novo, delta) + b[h:]
+            mu, normas = _gso_float(b)
+            mudou = True
+        if not mudou:
+            break
+    return lll(b, delta)  # as linhas depois do último bloco mexido ainda não foram reduzidas contra ele
+
+
 # ------------------------------------------------------------------ LWE de brinquedo
 
 
@@ -140,8 +247,9 @@ def base_de_ataque(A: list[list[int]], b: list[int], q: int) -> list[list[int]]:
     return linhas
 
 
-def atacar(A: list[list[int]], b: list[int], q: int, eta: int) -> list[int] | None:
-    """Roda o LLL e procura na base reduzida um vetor ±(e, s, 1) com e e s pequenos. Devolve s ou None.
+def atacar(A: list[list[int]], b: list[int], q: int, eta: int, beta: int | None = None) -> list[int] | None:
+    """Roda o LLL (ou o BKZ com blocos de tamanho beta) e procura na base reduzida um vetor
+    ±(e, s, 1) com e e s pequenos. Devolve s ou None.
 
     Cuidado com a "conferência" óbvia: b - A s - e ≡ 0 (mod q) vale para QUALQUER vetor do
     reticulado com última coordenada ±1, porque todos têm a forma (b - A s' + k q, s', 1). Ela não
@@ -149,7 +257,8 @@ def atacar(A: list[list[int]], b: list[int], q: int, eta: int) -> list[int] | No
     -eta e eta (eta é público, faz parte dos parâmetros).
     """
     m, n = len(A), len(A[0])
-    for v in lll(base_de_ataque(A, b, q)):
+    base = base_de_ataque(A, b, q)
+    for v in (lll(base) if beta is None else bkz(base, beta)):
         if abs(v[-1]) == 1 and max(map(abs, v[:-1])) <= eta:
             return [v[-1] * x for x in v[m:m + n]]
     return None

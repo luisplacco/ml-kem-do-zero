@@ -73,3 +73,41 @@ def test_ataque_devolve_none_quando_nao_ha_vetor_curto():
     A, _, _, _ = R.gerar_lwe(6, 6, 3329, 2, rnd)
     b = [rnd.randrange(3329) for _ in range(6)]
     assert R.atacar(A, b, 3329, 2) is None
+
+
+def test_unimodular_com_primeira_linha():
+    import math
+    rnd = random.Random(5)
+    vistos = 0
+    while vistos < 100:
+        x = [rnd.randrange(-9, 10) for _ in range(rnd.randrange(2, 8))]
+        if math.gcd(*x) != 1:
+            continue
+        W = R._unimodular_com_primeira_linha(x)
+        assert W[0] == x
+        assert math.prod(R.gram_schmidt_exato(W)[1]) == 1  # det² = 1
+        vistos += 1
+
+
+def test_bkz_mesmo_reticulado_e_lll_reduzido():
+    import math
+    rnd = random.Random(8)
+    for _ in range(4):
+        base = [[rnd.randrange(-50, 51) for _ in range(14)] for _ in range(14)]
+        B = R.bkz(base, 6)
+        assert math.prod(R.gram_schmidt_exato(B)[1]) == math.prod(R.gram_schmidt_exato(base)[1])
+        assert R.eh_lll_reduzida(B)
+
+
+def test_bkz_com_bloco_cheio_acha_o_menor_vetor():
+    # Compara com busca exaustiva nos coeficientes -4..4 sobre a base LLL (se o menor vetor
+    # estivesse fora dessa caixa, o BKZ acharia um MENOR e o teste falharia do mesmo jeito).
+    import itertools
+    rnd = random.Random(9)
+    norma2 = lambda v: sum(c * c for c in v)
+    for _ in range(4):
+        base = [[rnd.randrange(-30, 31) for _ in range(5)] for _ in range(5)]
+        L = R.lll(base)
+        menor = min(norma2([sum(c * v[i] for c, v in zip(cs, L)) for i in range(5)])
+                    for cs in itertools.product(range(-4, 5), repeat=5) if any(cs))
+        assert norma2(R.bkz(base, 5)[0]) == menor
