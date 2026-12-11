@@ -35,8 +35,8 @@ repositório mostra.
 | Correção do KyberSlash (dez/2023) | as fórmulas sem divisão do código C contra a divisão, em todas as 3.329 entradas | iguais |
 | **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
 
-E o lado do tempo: comparar 1.088 bytes com `==` leva ~44 ns se a diferença está no 1º byte e
-~80 ns se está no último; o `hmac.compare_digest` não muda com a posição
+E o lado do tempo: comparar 1.088 bytes com `==` leva cerca de 45 ns se a diferença está no 1º byte e
+quase o dobro (80 a 85 ns) se está no último; o `hmac.compare_digest` não muda com a posição
 ([resultados de tempo](docs/resultados-tempo.md)).
 
 E o tema de sempre, complexidade: multiplicar dois polinômios de grau 255 custa **65.536**

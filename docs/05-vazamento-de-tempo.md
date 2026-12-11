@@ -23,10 +23,10 @@ diferente**. A medição ([resultados-tempo](resultados-tempo.md)) mostra a form
 
 | Vetor de 1.088 bytes | `==` | `hmac.compare_digest` |
 |---|---:|---:|
-| diferença no 1º byte | ~44 ns | ~660 ns |
-| diferença no último byte | ~80 ns | ~660 ns |
+| diferença no 1º byte | ~45 ns | ~660 ns |
+| diferença no último byte | 80 a 85 ns | ~660 ns |
 
-Com vetores maiores a diferença do `==` cresce (de ~44 ns para ~53.000 ns com 1 MiB), e a do
+Com vetores maiores a diferença do `==` cresce (de ~45 ns para ~53.000 ns com 1 MiB), e a do
 `compare_digest` continua plana. O tempo do `==` conta **até onde os dois textos são iguais**.
 
 **A correção** (`mlkem/nucleo.py`): `hmac.compare_digest`, da biblioteca padrão, compara

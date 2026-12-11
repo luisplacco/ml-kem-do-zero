@@ -28,7 +28,7 @@
 
 ## Híbrido e TLS 1.3
 
-- draft-ietf-tls-ecdhe-mlkem-05 (agosto de 2026): <https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/>
+- draft-ietf-tls-ecdhe-mlkem-05 (26/05/2026): <https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/>
 - RFC 7748 (X25519), RFC 5869 (HKDF), RFC 8439 (ChaCha20-Poly1305), RFC 8446 (TLS 1.3) e
   RFC 8448 (exemplos de TLS 1.3): <https://www.rfc-editor.org/>
 

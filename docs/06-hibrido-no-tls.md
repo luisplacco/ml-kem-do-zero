@@ -17,7 +17,7 @@ São duas apostas diferentes:
 
 Juntando as duas, a conexão só fica exposta se **as duas** caírem.
 
-## A construção (draft-ietf-tls-ecdhe-mlkem-05, agosto de 2026)
+## A construção (draft-ietf-tls-ecdhe-mlkem-05, 26/05/2026)
 
 | Mensagem | Conteúdo | Tamanho |
 |---|---|---:|
@@ -28,9 +28,11 @@ Juntando as duas, a conexão só fica exposta se **as duas** caírem.
 Dois detalhes do rascunho:
 
 - **A ordem é ao contrário do nome.** O grupo se chama "X25519MLKEM768", mas o ML-KEM vem
-  primeiro. O motivo é regulatório: a norma do NIST (SP 800-56C) aceita juntar dois segredos
-  desde que o **primeiro** venha de um esquema aprovado pelo FIPS. Nos grupos com curvas do
-  NIST (P-256, P-384) a curva vem primeiro; com X25519, que não é FIPS, o ML-KEM vai na frente.
+  primeiro. O motivo é regulatório (seção 5 do rascunho): a norma do NIST (SP 800-56C) aceita
+  juntar dois segredos desde que o **primeiro** venha de um esquema aprovado pelo FIPS, numa
+  implementação certificada. O rascunho põe a curva primeiro nos grupos com P-256 e P-384,
+  porque implementações certificadas dessas curvas vão continuar mais comuns nos próximos anos;
+  no X25519MLKEM768 quem vai na frente, e precisa de certificação, é o ML-KEM.
 - **Checagem de "tudo zero" obrigatória.** Se a chave X25519 recebida for um ponto de ordem
   pequena, o segredo sai zero para qualquer chave privada. O cliente tem de abortar
   (`x25519.segredo_compartilhado`).
@@ -80,8 +82,9 @@ segredo faz a tag falhar.
 
 ## O que isso prova, e o que não prova
 
-- **Prova** que o ML-KEM-768 e o X25519 daqui conversam com duas implementações de produção
-  independentes e chegam ao mesmo segredo.
+- **Prova** que o ML-KEM-768 e o X25519 daqui conversam com os servidores de duas empresas
+  diferentes e chegam ao mesmo segredo que eles. (Qual biblioteca TLS cada um roda não é
+  público aqui; podem até ter código em comum.)
 - **Não prova** que o servidor é quem diz ser: o certificado não é conferido (isso exigiria
   assinaturas ECDSA/RSA e a cadeia de certificados). Também não é um cliente TLS: ele para
   depois do primeiro registro e fecha a conexão.
@@ -90,7 +93,7 @@ segredo faz a tag falhar.
 
 ## Fontes
 
-- draft-ietf-tls-ecdhe-mlkem-05 (agosto de 2026): <https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/>
+- draft-ietf-tls-ecdhe-mlkem-05 (26/05/2026): <https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/>
 - RFC 7748 (X25519): <https://www.rfc-editor.org/rfc/rfc7748>
 - RFC 5869 (HKDF): <https://www.rfc-editor.org/rfc/rfc5869>
 - RFC 8439 (ChaCha20-Poly1305): <https://www.rfc-editor.org/rfc/rfc8439>
