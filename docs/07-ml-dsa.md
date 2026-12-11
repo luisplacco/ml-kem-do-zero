@@ -45,20 +45,29 @@ vai junto na assinatura. Por isso o algoritmo **descarta** o z quando algum coef
 γ1 − β e sorteia outro y. Medimos o que vazaria sem esse descarte
 ([resultados](resultados-mldsa.md#3-o-que-vazaria-sem-a-rejeição)):
 
-| Coeficientes de z (ML-DSA-44, 400 candidatos) | a assinatura | sinal de z igual ao de c·s1 |
-|---|---|---:|
-| dentro da faixa | publica | 50,0 % |
-| na borda | rejeita | 54,1 % |
-| além de γ1 | rejeita | 100 % |
+| Coeficientes de z (ML-DSA-44, 2.000 candidatos) | a assinatura | sinal de z igual ao de c·s1: medido | previsto |
+|---|---|---:|---:|
+| dentro da faixa | publica | 50,0 % | 50 % |
+| na borda (γ1 − β ≤ \|z\| ≤ γ1) | rejeita | 51,9 % | 52,8 % |
+| além de γ1 | rejeita | 100 % | 100 % |
 
-Dentro da faixa, cada valor de z vem de exatamente um y, seja qual for c·s1: o sinal é cara ou
-coroa. Na borda o viés por coeficiente é pequeno, mas se acumula de assinatura em assinatura.
-Além de γ1 ele entrega o sinal com certeza.
+A previsão sai de contar os y possíveis. Chame de b o coeficiente de c·s1 (b > 0, digamos):
+
+- **dentro da faixa**, cada valor de z vem de exatamente um y, dos dois lados: o sinal é cara ou
+  coroa, seja qual for b;
+- **na borda**, β + 1 valores de y levam z para a borda de cima e só β − b para a de baixo. A chance
+  de o sinal bater é (β + 1)/(2β + 1 − b): com o |b| médio medido (perto de 7) e β = 78, uns 52 a 53 %.
+  É pouco por coeficiente, mas soma de assinatura em assinatura;
+- **além de γ1** só se chega com b do mesmo sinal: o sinal sai com certeza.
+
+Na borda, 51,9 % medido contra 52,8 % previsto: com 1.188 coeficientes o desvio padrão do sorteio é
+de uns 1,5 ponto, então a diferença está dentro do esperado.
 
 > **Uma correção no caminho.** Antes de medir, eu esperava que na borda o sinal batesse "quase
-> sempre". Deu 54 %. A conta explica: com y uniforme, cair na borda de cima tem chance
-> proporcional a β + b e na de baixo a β − b (b = coeficiente de c·s1), o que dá cerca de
-> 0,5 + b/(2β). Com b típico perto de 9 e β = 78, isso é uns 56 %. A certeza só aparece além de γ1.
+> sempre". Depois, a primeira explicação que escrevi usava a fórmula 0,5 + b/(2β), que vale para
+> borda **e** além juntas, não para a borda sozinha (uma revisão apontou). A tabela acima tem
+> as duas faixas separadas, cada uma com a sua conta, e o experimento calcula a previsão exata
+> coeficiente por coeficiente.
 
 O preço é repetir. A Tabela 1 do FIPS 204 dá o número esperado de voltas, e a medição bate:
 
@@ -93,7 +102,7 @@ guardado na chave privada (K) e 32 bytes novos a cada assinatura (rnd). Segundo 
 novos ajudam contra ataques de canal lateral e o K protege se o gerador de aleatórios estiver com
 defeito. O modo **determinístico** (rnd = 32 zeros) é permitido para quem não tem gerador na hora
 de assinar, mas o padrão diz que ele não deve ser usado onde ataques de canal lateral, em especial
-de injeção de falha, são uma preocupação. Os vetores do NIST trazem os dois modos, e os dois
+de injeção de falha, são uma preocupação **e** não podem ser mitigados de outro jeito. Os vetores do NIST trazem os dois modos, e os dois
 passam aqui.
 
 ## Os vetores do NIST
@@ -117,8 +126,9 @@ tem 38 desses casos, com a origem fixada (commit do ACVP-Server). O conjunto int
   bytes de sobra diferentes de zero. Sem isso, a mesma assinatura teria mais de um jeito válido de
   ser escrita em bytes. O FIPS 204 diz que o ML-DSA foi projetado para ser *fortemente*
   infalsificável (SUF-CMA): nem uma versão diferente de uma assinatura já vista deveria passar.
-  Os 36 casos "modified signature - hint" do NIST caem **todos** nessa checagem, antes de
-  qualquer conta (conferido em `test_dica_adulterada_cai_na_decodificacao`).
+  Os 36 casos "modified signature - hint" do NIST caem **todos** no `HintBitUnpack`, antes de
+  qualquer conta: 16 por posições fora de ordem (linha 9 do Alg. 21) e 20 por sobra diferente de
+  zero (linha 17), conferido no conjunto completo.
 - **O tamanho conta.** O padrão manda recusar chave pública ou assinatura com tamanho diferente
   do da Tabela 1. O `verify_internal` confere os dois antes de qualquer conta.
 
@@ -130,7 +140,7 @@ tem 38 desses casos, com a origem fixada (commit do ACVP-Server). O conjunto int
 | ML-DSA-65 | 1.952 B | 3.309 B |
 | ML-DSA-87 | 2.592 B | 4.627 B |
 
-Em Python puro, neste notebook, assinar levou de 50 a 120 ms e verificar de 10 a 30 ms, conforme
+Em Python puro, neste notebook, assinar levou de 50 a 120 ms e verificar de 10 a 35 ms, conforme
 o conjunto e a rodada (o tempo de assinar ainda varia com o número de voltas). Os números de cada
 rodada ficam nos [resultados](resultados-mldsa.md).
 

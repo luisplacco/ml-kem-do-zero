@@ -104,7 +104,7 @@ def test_decompose_reconstroi():
 
 
 def test_dica_adulterada_cai_na_decodificacao():
-    """O caso "modified signature - hint" da amostra já morre no HintBitUnpack (Alg. 21)."""
+    """O caso "modified signature - hint" da amostra já é recusado no HintBitUnpack (Alg. 21 devolve ⊥)."""
     vistos = 0
     for g in AMOSTRA["grupos"]:
         for c in g["casos"]:

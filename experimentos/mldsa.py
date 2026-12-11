@@ -18,6 +18,7 @@ from mlkem import mldsa as D
 RAIZ = Path(__file__).resolve().parent.parent
 REPETICOES_DA_TABELA_1 = {"ML-DSA-44": 4.25, "ML-DSA-65": 5.1, "ML-DSA-87": 3.85}
 ASSINATURAS = 300
+CANDIDATOS = 2000
 
 
 def dec(x: float, casas: int = 2) -> str:
@@ -28,15 +29,18 @@ def mil(x: int) -> str:
     return f"{x:,}".replace(",", ".")
 
 
-def vazamento_sem_rejeicao(p: D.Parametros, tentativas: int, rnd: random.Random) -> dict[str, tuple[int, int]]:
+def vazamento_sem_rejeicao(p: D.Parametros, tentativas: int, rnd: random.Random) -> dict[str, dict[str, float]]:
     """Monta candidatos z = y + c·s1 SEM o laço de rejeição e compara o sinal de cada coeficiente
-    de z com o sinal do coeficiente de c·s1 (que depende da chave), separando três faixas:
-    dentro (o que a assinatura publica), borda até gamma1 e além de gamma1 (y sozinho não chega lá).
-    Devolve {faixa: (quantos, quantos com sinal igual)}."""
+    de z com o sinal do coeficiente b de c·s1 (que depende da chave), em três faixas: dentro (o que
+    a assinatura publica), borda (gamma1 - beta <= |z| <= gamma1) e além (z fora do alcance de y).
+
+    Para cada b, y é uniforme em [-gamma1+1, gamma1], então a chance exata de o sinal bater, dado
+    que z caiu na faixa, sai de contar os y: dentro, 1/2; na borda, (beta+1)/(2·beta+1-|b|);
+    além, 1. A previsão da faixa é a média dessa chance nos coeficientes que caíram nela."""
     _, sk = D.keygen_internal(rnd.randbytes(32), p)
     s1 = D.sk_decode(sk, p)[3]
     s1_hat = [D.ntt(x) for x in s1]
-    faixas = {"dentro": [0, 0], "borda": [0, 0], "alem": [0, 0]}
+    faixas = {f: {"n": 0, "bate": 0, "soma_b": 0, "previsto": 0.0} for f in ("dentro", "borda", "alem")}
     for _ in range(tentativas):
         y = D.expand_mask(rnd.randbytes(64), 0, p)
         c_hat = D.ntt(D.sample_in_ball(rnd.randbytes(p.lam // 4), p))
@@ -46,10 +50,17 @@ def vazamento_sem_rejeicao(p: D.Parametros, tentativas: int, rnd: random.Random)
                 z = a + b
                 if b == 0 or z == 0:
                     continue
-                f = "alem" if z > p.gamma1 or z < -p.gamma1 + 1 else "borda" if abs(z) >= p.gamma1 - p.beta else "dentro"
-                faixas[f][0] += 1
-                faixas[f][1] += (z > 0) == (b > 0)
-    return {k: (v[0], v[1]) for k, v in faixas.items()}
+                if z > p.gamma1 or z < -p.gamma1 + 1:
+                    f, chance = "alem", 1.0
+                elif abs(z) >= p.gamma1 - p.beta:
+                    f, chance = "borda", (p.beta + 1) / (2 * p.beta + 1 - abs(b))
+                else:
+                    f, chance = "dentro", 0.5
+                faixas[f]["n"] += 1
+                faixas[f]["bate"] += (z > 0) == (b > 0)
+                faixas[f]["soma_b"] += abs(b)
+                faixas[f]["previsto"] += chance
+    return faixas
 
 def main() -> None:
     rnd = random.Random(2026)
@@ -81,14 +92,21 @@ def main() -> None:
         )
         linhas_t.append(f"| {p.nome} | {dec(t_kg * 1000, 0)} ms | {dec(t_sign / ASSINATURAS * 1000, 0)} ms | "
                         f"{dec(t_ver / 30 * 1000, 0)} ms |")
-    vaz = vazamento_sem_rejeicao(D.ML_DSA_44, 400, rnd)
-    pct = lambda f: dec(100 * vaz[f][1] / vaz[f][0], 1) if vaz[f][0] else "—"
+    vaz = vazamento_sem_rejeicao(D.ML_DSA_44, CANDIDATOS, rnd)
+
+    def linha(f: str, rotulo: str, acao: str) -> str:
+        v = vaz[f]
+        if not v["n"]:
+            return f"| {rotulo} | {acao} | 0 | — | — | — |"
+        return (f"| {rotulo} | {acao} | {mil(v['n'])} | {dec(v['soma_b'] / v['n'], 1)} | "
+                f"{dec(100 * v['bate'] / v['n'], 1)} % | {dec(100 * v['previsto'] / v['n'], 1)} % |")
+
     linhas_vaz = [
-        "| Coeficientes de z = y + c·s1 | o que a assinatura faz | quantos | sinal de z igual ao de c·s1 |",
-        "|---|---|---:|---:|",
-        f"| dentro: \\|z\\| < γ1 − β | publica | {mil(vaz['dentro'][0])} | {pct('dentro')} % |",
-        f"| borda, ainda alcançável só por y | rejeita | {mil(vaz['borda'][0])} | {pct('borda')} % |",
-        f"| além de γ1: y sozinho não chega | rejeita | {mil(vaz['alem'][0])} | {pct('alem')} % |",
+        "| Coeficientes de z = y + c·s1 | a assinatura | quantos | \\|b\\| médio | sinal igual: medido | previsto |",
+        "|---|---|---:|---:|---:|---:|",
+        linha("dentro", "dentro: \\|z\\| < γ1 − β", "publica"),
+        linha("borda", "borda: γ1 − β ≤ \\|z\\| ≤ γ1", "rejeita"),
+        linha("alem", "além: y sozinho não chega", "rejeita"),
     ]
     corpo = [
         "# Resultados: ML-DSA",
@@ -113,16 +131,22 @@ def main() -> None:
         "",
         "## 3. O que vazaria sem a rejeição",
         "",
-        "ML-DSA-44, 400 candidatos montados **sem** o laço (só coeficientes em que c·s1 ≠ 0). Como c",
+        f"ML-DSA-44, {mil(CANDIDATOS)} candidatos montados **sem** o laço (só coeficientes em que b, o coeficiente de c·s1, ≠ 0). Como c",
         "sai na própria assinatura, quem soubesse o sinal de c·s1 ganharia equações sobre a chave s1.",
         "",
         *linhas_vaz,
         "",
-        "Dentro da faixa, o sinal de z é cara ou coroa: para qualquer c·s1 possível, cada valor de z",
-        "vem de exatamente um y, então z não diz nada sobre a chave. Na borda o viés é pequeno por",
-        "coeficiente (cerca de 0,5 + b/(2β), onde b é o coeficiente de c·s1), mas soma: milhares de",
-        "assinaturas viram estatística sobre s1. E além de γ1 o sinal sai com certeza. A rejeição corta",
-        "as duas coisas (Lyubashevsky, 2009, \"Fiat-Shamir with aborts\").",
+        "A previsão sai de contar os y possíveis para cada b (y é uniforme em [−γ1 + 1, γ1]). Com b > 0:",
+        "",
+        "- **dentro**, cada valor de z vem de exatamente um y, dos dois lados: chance 1/2, qualquer que",
+        "  seja b. O que a assinatura publica não diz nada sobre c·s1;",
+        "- **na borda**, há β + 1 valores de y que caem do lado de cima e só β − b do lado de baixo:",
+        "  chance (β + 1)/(2β + 1 − b), um viés pequeno por coeficiente, mas que soma de assinatura em",
+        "  assinatura;",
+        "- **além de γ1** só se chega com b do mesmo sinal: o sinal sai com certeza.",
+        "",
+        "Borda e além juntas dão (β + 1 + b)/(2β + 1) ≈ 0,5 + b/(2β). A rejeição corta as duas",
+        "(Lyubashevsky, 2009, \"Fiat-Shamir with aborts\").",
         "",
         "## 4. Tempos em Python puro",
         "",

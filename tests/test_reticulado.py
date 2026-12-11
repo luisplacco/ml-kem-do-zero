@@ -38,7 +38,7 @@ def test_lll_recusa_dependentes():
 @pytest.mark.parametrize("n", [5, 10, 20])
 def test_ataque_acha_o_segredo_em_lwe_pequeno(n):
     A, b, s, e = R.gerar_lwe(n, n, 3329, 2, random.Random(n))
-    assert R.atacar(A, b, 3329) == s
+    assert R.atacar(A, b, 3329, 2) == s
 
 
 def test_o_vetor_curto_existe_na_base_de_ataque():
@@ -53,3 +53,23 @@ def test_o_vetor_curto_existe_na_base_de_ataque():
     for c, linha in zip(coef, linhas):
         alvo = [x + c * y for x, y in zip(alvo, linha)]
     assert alvo == e + s + [1]
+
+
+def test_ultima_coordenada_1_nao_basta():
+    # Qualquer s' serve para montar um vetor do reticulado com última coordenada 1 que "passa" na
+    # conta b - A s' ≡ e' (mod q): por isso o ataque tem de exigir que (e', s') seja curto.
+    rnd = random.Random(7)
+    A, b, s, e = R.gerar_lwe(6, 8, 97, 2, rnd)
+    s_falso = [rnd.randrange(-40, 41) for _ in range(6)]
+    e_falso = [(b[i] - sum(A[i][j] * s_falso[j] for j in range(6))) % 97 for i in range(8)]
+    e_falso = [x - 97 if x > 48 else x for x in e_falso]
+    assert all((b[i] - sum(A[i][j] * s_falso[j] for j in range(6)) - e_falso[i]) % 97 == 0 for i in range(8))
+    assert max(map(abs, s_falso + e_falso)) > 2  # passa na conta, mas não é curto
+
+
+def test_ataque_devolve_none_quando_nao_ha_vetor_curto():
+    # b uniforme: não existe (e, s) pequeno, e o ataque não pode inventar um.
+    rnd = random.Random(11)
+    A, _, _, _ = R.gerar_lwe(6, 6, 3329, 2, rnd)
+    b = [rnd.randrange(3329) for _ in range(6)]
+    assert R.atacar(A, b, 3329, 2) is None

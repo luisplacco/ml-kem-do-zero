@@ -140,15 +140,16 @@ def base_de_ataque(A: list[list[int]], b: list[int], q: int) -> list[list[int]]:
     return linhas
 
 
-def atacar(A: list[list[int]], b: list[int], q: int) -> list[int] | None:
-    """Roda o LLL e procura na base reduzida um vetor da forma ±(e, s, 1). Devolve s ou None."""
+def atacar(A: list[list[int]], b: list[int], q: int, eta: int) -> list[int] | None:
+    """Roda o LLL e procura na base reduzida um vetor ±(e, s, 1) com e e s pequenos. Devolve s ou None.
+
+    Cuidado com a "conferência" óbvia: b - A s - e ≡ 0 (mod q) vale para QUALQUER vetor do
+    reticulado com última coordenada ±1, porque todos têm a forma (b - A s' + k q, s', 1). Ela não
+    prova nada. O que separa o segredo dos outros vetores é ser curto: todas as coordenadas entre
+    -eta e eta (eta é público, faz parte dos parâmetros).
+    """
     m, n = len(A), len(A[0])
     for v in lll(base_de_ataque(A, b, q)):
-        if abs(v[-1]) == 1:
-            sinal = v[-1]
-            s = [sinal * x for x in v[m:m + n]]
-            e = [sinal * x for x in v[:m]]
-            # Confere de verdade: b - A s tem de ser exatamente e (mod q), e e pequeno.
-            if all((b[i] - sum(A[i][j] * s[j] for j in range(n)) - e[i]) % q == 0 for i in range(m)):
-                return s
+        if abs(v[-1]) == 1 and max(map(abs, v[:-1])) <= eta:
+            return [v[-1] * x for x in v[m:m + n]]
     return None

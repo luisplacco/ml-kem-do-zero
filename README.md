@@ -90,8 +90,9 @@ assert K1 == K2                     # os dois têm o mesmo segredo de 32 bytes
 ```bash
 python -m venv .venv
 .venv/bin/pip install pytest        # no Windows: .venv\Scripts\pip install pytest
-.venv/bin/python -m pytest          # testes (a amostra de 87 vetores do NIST)
+.venv/bin/python -m pytest          # testes (amostras: 87 vetores do ML-KEM e 38 do ML-DSA)
 .venv/bin/python -m experimentos.medir
+.venv/bin/python -m experimentos.mldsa
 ```
 
 Para rodar os 501 vetores, baixe os `internalProjection.json` das pastas `ML-KEM-keyGen-FIPS203`,
