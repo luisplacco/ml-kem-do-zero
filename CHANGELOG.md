@@ -1,5 +1,20 @@
 # Histórico
 
+## 0.10.0 (11/12/2026)
+
+- Capítulo 12: a taxa de falha de decifração do ML-KEM refeita do zero (`mlkem/falhas.py`), pela
+  distribuição exata do erro. Fecha a issue #9.
+  - dá os mesmos números do script dos autores do Kyber (2^−139,14, 2^−165,24, 2^−175,20);
+  - a Tabela 1 do FIPS 203 (2^−138,8, 2^−164,8, 2^−174,8) sai contando como falha também o erro
+    +832, que decifra certo o bit 0 e errado o bit 1; o valor exato, na média dos dois bits, fica no
+    meio;
+  - a chave pública arredondada para 11 bits não explica a diferença (daria 2^−125,6 no 512).
+- `experimentos/falhas.py`: o K-PKE de verdade com parâmetros de brinquedo erra um pouco **mais** que
+  a conta prevê. A causa: o arredondamento de v depende do resto do erro (por s·u), e com d_u pequeno
+  o erro se acumula na grade de passo q/2^d_u. No ML-KEM-768 esse acúmulo não aparece: o histograma
+  medido coincide com o da conta.
+- A convolução usa `math.sumprod`: cada conjunto do ML-KEM leva uns 2 s.
+
 ## 0.9.0 (11/12/2026)
 
 - **SLH-DSA** (FIPS 205) em `mlkem/slhdsa.py`: WOTS+, XMSS, hiperárvore e FORS, os 12 conjuntos de

@@ -66,9 +66,15 @@
   subset sum problems.** Mathematical Programming 66 (1994). (BKZ e a enumeração.)
 - Nicolas Gama, Phong Q. Nguyen. **Predicting lattice reduction.** EUROCRYPT 2008. (O fator δ.)
 
+- Jan-Pieter D'Anvers, Qian Guo, Thomas Johansson, Alexander Nilsson, Frederik Vercauteren, Ingrid
+  Verbauwhede. **Decryption failure attacks on IND-CCA secure lattice-based schemes.** PKC 2019.
+  (Por que a taxa de falha tem de ser tão pequena.)
+
 ## Código
 
 - pq-crystals/kyber, pasta `ref/` (commit `3edd5af`): <https://github.com/pq-crystals/kyber>
+- pq-crystals/security-estimates, `Kyber_failure.py` e `proba_util.py` (commit `75c2694`): o script
+  dos autores para a taxa de falha. <https://github.com/pq-crystals/security-estimates>
 - GiacomoPope/kyber-py (outra implementação em Python puro): <https://github.com/GiacomoPope/kyber-py>
 - GiacomoPope/dilithium-py (ML-DSA em Python puro): <https://github.com/GiacomoPope/dilithium-py>
 
