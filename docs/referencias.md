@@ -13,6 +13,11 @@
 - NIST ACVP-Server, vetores `ML-DSA-keyGen-FIPS204`, `ML-DSA-sigGen-FIPS204` e
   `ML-DSA-sigVer-FIPS204` (commit `c719d09`, 75 + 360 + 180 casos).
 
+- NIST. **FIPS 205: Stateless Hash-Based Digital Signature Standard.** Agosto de 2024.
+  <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf>
+- NIST ACVP-Server, vetores `SLH-DSA-keyGen-FIPS205`, `SLH-DSA-sigGen-FIPS205` e
+  `SLH-DSA-sigVer-FIPS205` (commit `c719d09`, 120 + 624 + 504 casos).
+
 ## Artigos
 
 - Oded Regev. **On lattices, learning with errors, random linear codes, and cryptography.**
@@ -26,6 +31,14 @@
   encryption schemes.** CRYPTO 1999. (A transformação por trás da rejeição implícita.)
 - Vadim Lyubashevsky. **Fiat-Shamir with aborts: applications to lattice and factoring-based
   signatures.** ASIACRYPT 2009, 598–616. (O laço de rejeição do ML-DSA.)
+
+- Jean-Philippe Aumasson et al. **SPHINCS+: Submission to the NIST post-quantum project, v.3.1.**
+  2022. <https://sphincs.org/data/sphincs+-r3.1-specification.pdf> (O SLH-DSA antes de virar FIPS 205.)
+- Andreas Hülsing et al. **XMSS: eXtended Merkle Signature Scheme.** RFC 8391, 2018.
+- Leon Groot Bruinderink, Andreas Hülsing. **"Oops, I did it again": security of one-time
+  signatures under two-message attacks.** SAC 2017. (O que acontece quando uma WOTS assina duas vezes.)
+- Ralph C. Merkle. **Secrecy, Authentication, and Public Key Systems.** Tese, Stanford, 1979.
+  (As árvores de hash.)
 
 ## Vazamento de tempo
 

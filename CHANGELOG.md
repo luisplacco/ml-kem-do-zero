@@ -1,5 +1,20 @@
 # Histórico
 
+## 0.9.0 (11/12/2026)
+
+- **SLH-DSA** (FIPS 205) em `mlkem/slhdsa.py`: WOTS+, XMSS, hiperárvore e FORS, os 12 conjuntos de
+  parâmetros (SHA2 e SHAKE, "s" e "f"), interfaces interna, pura e pré-hash, assinatura
+  determinística e com aleatoriedade. Conferido com os **1.248 vetores do NIST** (120 de chaves, 624
+  de assinatura, 504 de verificação). Fecha a issue #7.
+- `experimentos/slhdsa.py` e capítulo 11:
+  - custo em chamadas de hash (128s: 2,2 milhões para assinar, 2,2 mil para verificar);
+  - WOTS+ reaproveitado: com 4 a 6 mensagens na mesma chave, alvos forjáveis aparecem, e a assinatura
+    forjada passa;
+  - a conta do FORS: com 2^64 assinaturas, a média sobre as folhas fica no alvo de cada categoria ou
+    pouco acima (de 255,9 a 256,0 bits na categoria 5; 131 a 134 na 1).
+- Amostra de 35 vetores em `vetores/acvp-slhdsa-amostra.json`; nas assinaturas guarda o SHA-256 da
+  esperada, para o arquivo ficar pequeno.
+
 ## 0.8.0 (11/12/2026)
 
 - Capítulo 10: o BKZ de `mlkem/reticulado.py` contra o LLL, nas **mesmas** instâncias da varredura de
