@@ -38,6 +38,7 @@ repositório mostra.
 | Correção do KyberSlash (dez/2023) | as fórmulas sem divisão do código C contra a divisão, em todas as 3.329 entradas | iguais |
 | **ML-DSA (FIPS 204): chaves, assinatura e verificação** | **615 vetores do NIST**: 3 conjuntos, assinatura determinística e *hedged*, mensagem pura e pré-hash com 12 funções de hash, μ externo, 4 tipos de adulteração | 615 de 615 |
 | Atacar um LWE de brinquedo | LLL em inteiros exatos (bases conferidas com frações) e ataque primal, com q = 3.329 e η = 2 como no ML-KEM | acha o segredo até n = 70; começa a falhar em n = 75 (2 de 3) e 1 de 3 em n = 80 ([capítulo 8](docs/08-lwe-de-brinquedo.md)) |
+| BKZ contra LLL nas mesmas instâncias | BKZ com enumeração de Schnorr–Euchner, blocos 10, 15 e 20; n = 30 e ruído crescente | o LLL para numa razão (segredo ÷ vetor típico) perto de 2; o BKZ-20 acha 3 de 3 com razão 1,23 ([capítulo 10](docs/10-bkz.md)) |
 | **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
 | **Peças da identidade do servidor** | Finished (RFC 8448 e os dois servidores), CertificateVerify com ECDSA P-256 do zero (10 vetores da RFC 6979), nome no certificado e assinatura do intermediário | as peças conferem; **sem** raiz confiável, ainda não seguram um intermediário ativo ([capítulo 9](docs/09-quem-e-o-servidor.md)) |
 
@@ -60,7 +61,8 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 7. [ML-DSA: a assinatura da mesma família](docs/07-ml-dsa.md)
 8. [Quebrando um LWE de brinquedo com LLL](docs/08-lwe-de-brinquedo.md)
 9. [Quem é o servidor? Finished, CertificateVerify e o certificado](docs/09-quem-e-o-servidor.md)
-10. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Resultados do ML-DSA](docs/resultados-mldsa.md) · [Resultados do LWE](docs/resultados-lwe.md) · [Referências](docs/referencias.md)
+10. [BKZ: o LLL com blocos](docs/10-bkz.md)
+11. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Resultados do ML-DSA](docs/resultados-mldsa.md) · [Resultados do LWE](docs/resultados-lwe.md) · [Resultados do BKZ](docs/resultados-bkz.md) · [Referências](docs/referencias.md)
 
 ## Código
 
@@ -79,6 +81,7 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`experimentos/mldsa.py`](experimentos/mldsa.py) | gera `docs/resultados-mldsa.md` (tamanhos, voltas do laço de rejeição, o que vazaria sem ele) |
 | [`mlkem/reticulado.py`](mlkem/reticulado.py) | LLL em inteiros exatos, o ataque primal a LWE de brinquedo e um BKZ simples |
 | [`experimentos/lwe.py`](experimentos/lwe.py) | gera `docs/resultados-lwe.md` (fronteira do ataque por tamanho e por ruído, fator δ) |
+| [`experimentos/bkz.py`](experimentos/bkz.py) | gera `docs/resultados-bkz.md` (LLL contra BKZ-10/15/20 nas mesmas instâncias, δ de cada um) |
 | [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 87 dos 501 vetores do NIST, com a origem fixada |
 | [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
 

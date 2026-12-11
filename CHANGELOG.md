@@ -1,5 +1,16 @@
 # Histórico
 
+## 0.8.0 (11/12/2026)
+
+- Capítulo 10: o BKZ de `mlkem/reticulado.py` contra o LLL, nas **mesmas** instâncias da varredura de
+  ruído do capítulo 8 (n = 30, dimensão 61). Fecha a issue #6.
+  - o LLL acha 0 de 3 com η = 192; o BKZ-20 acha 3 de 3, com o segredo só 1,23 vez mais curto que o
+    vetor típico do reticulado; com η = 256 (razão 1,17), 1 de 3;
+  - δ medido num reticulado sem segredo: LLL 1,0163, BKZ-10 1,0131, BKZ-15 1,0137, BKZ-20 1,0121.
+- `experimentos/bkz.py` gera `docs/resultados-bkz.md`.
+- O capítulo 10 diz o que a regra "razão ≈ δ^d" acerta (a direção do deslocamento) e o que não
+  acerta (o tamanho).
+
 ## 0.7.0 (11/12/2026)
 
 - O handshake real vai até o Finished do servidor e confere as peças da identidade: o **Finished** (HMAC

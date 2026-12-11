@@ -139,7 +139,7 @@ O ML-KEM-768 não é este brinquedo:
   vezes.
 
 Os ataques sérios usam o **BKZ**, que generaliza o LLL resolvendo blocos pequenos exatamente (é a
-issue #6 deste repositório), e as estimativas de segurança do padrão vêm desse tipo de análise. O FIPS 203 declara o ML-KEM-512, o 768
+[capítulo 10](10-bkz.md)), e as estimativas de segurança do padrão vêm desse tipo de análise. O FIPS 203 declara o ML-KEM-512, o 768
 e o 1024 nas categorias de segurança 1, 3 e 5 do NIST.
 
 ## E a notícia de dezembro?
