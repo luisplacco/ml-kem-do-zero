@@ -54,7 +54,7 @@ O repositório [pq-crystals/security-estimates](https://github.com/pq-crystals/s
 tem o script dos autores do Kyber (`Kyber_failure.py`, sem mudança desde 2020). Ele monta exatamente
 essa soma. Rodando-o com os parâmetros do ML-KEM, ele dá **2^−139,14, 2^−165,24 e 2^−175,20**, os
 mesmos números desta implementação até a segunda casa. Mas o FIPS diz 2^−138,8, 2^−164,8 e
-2^−174,8, de 0,35 a 0,45 bit pior. Quem está certo?
+2^−174,8, de 0,34 a 0,44 bit pior. Quem está certo?
 
 A primeira hipótese foi um arredondamento a mais: com a chave pública t arredondada para 11 bits,
 o erro cresce. Não é isso: a conta dá 2^−125,6, 2^−146,9 e 2^−151,3, longe demais.
@@ -100,8 +100,9 @@ parâmetros de brinquedo em que as falhas aparecem: k = 1, η pequeno e compress
 
 A ordem de grandeza bate nas três linhas, mas a medida fica **acima** da conta nas três: em torno de
 +5%, +3% e +15%, de 2,1 a 4,8 σ (o σ medido sai da dispersão das contagens por cifragem, porque os
-256 bits de uma cifragem dividem s, e e r e não são independentes). Um excesso sempre do mesmo lado
-não é sorteio.
+256 bits de uma cifragem dividem s, e e r e não são independentes). As cifragens usam `os.urandom`,
+então esses números mudam de uma rodada para outra; numa rodada anterior, o excesso ficou entre 1,4 e
+3,6 σ, também nas três linhas e também para cima. Um excesso sempre do mesmo lado não é sorteio.
 
 ## Onde a conta erra
 
@@ -135,7 +136,10 @@ da conta):
 | ML-KEM-768 (d_u = 10, d_v = 4) | conta | 3,25 | 11,8 | 7,7 | 8,8 | 14,2 | 7,8 | 7,8 | 14,2 | 8,8 | 7,7 | 11,3 |
 
 No brinquedo, quase todo o erro cai a menos de 10% de um ponto da grade, onde a conta espera uns 10%
-em cada faixa. No ML-KEM-768 (passo de 3,25) a medida coincide com a conta faixa a faixa; o desenho
+em cada faixa. E o limite q/4 é ele mesmo um ponto da grade (832 ≈ 8 · 104,03). Contando os erros
+grandes de 400 cifragens, eles formam montes estreitos em volta de 728, 832, 936 e 1.040; o de 832
+fica cortado ao meio pela fronteira, e metade dele decifra errado. Com a densidade lisa e decrescente
+da conta, a fatia da célula que passa do limite é menor que a metade. Por isso a medida sai acima. No ML-KEM-768 (passo de 3,25) a medida coincide com a conta faixa a faixa; o desenho
 irregular das duas vem só de o erro ser inteiro e 1024/3329 ser quase 4/13. O acúmulo que vicia o
 brinquedo **não aparece** no ML-KEM-768. Isso não mede a cauda em 2^−165, que nenhum experimento
 alcança, mas tira do caminho o mecanismo que fazia a conta errar nos brinquedos.
