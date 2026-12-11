@@ -1,5 +1,16 @@
 # Histórico
 
+## 0.5.0 (11/12/2026)
+
+- ML-DSA (FIPS 204) do zero em `mlkem/mldsa.py`: os 615 vetores do NIST passam (75 de geração
+  de chaves, 360 de assinatura e 180 de verificação), com assinatura determinística e *hedged*,
+  pré-hash com 12 funções de hash e μ externo. Fecha a issue #2.
+- `experimentos/mldsa.py`: as voltas do laço de rejeição batem com a Tabela 1 do FIPS 204, e a
+  medição do que vazaria sem a rejeição (sinal de z contra o de c·s1, por faixa).
+- Capítulo 7.
+- Entra também `mlkem/reticulado.py` (LLL em inteiros exatos e um ataque a LWE de brinquedo),
+  ainda sem capítulo: ele vem na próxima versão, com a issue #4.
+
 ## 0.4.0 (11/12/2026)
 
 - X25519MLKEM768, o híbrido do TLS 1.3 (draft-ietf-tls-ecdhe-mlkem-05), com X25519, HKDF,

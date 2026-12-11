@@ -5,6 +5,9 @@ Estudo, em português, do **ML-KEM** (padrão FIPS 203 do NIST, agosto de 2024):
 navegadores modernos. Ele foi escrito aqui **do zero, em Python puro, direto do texto do
 padrão**, e conferido contra os vetores de teste oficiais do NIST.
 
+Desde a v0.5.0 o repositório também tem o **ML-DSA** (FIPS 204), a assinatura digital da mesma
+família, conferida com outros 615 vetores do NIST ([capítulo 7](docs/07-ml-dsa.md)).
+
 > ⚠️ **Código de estudo.** Não é de tempo constante: a comparação do decapsulamento usa
 > `hmac.compare_digest` desde a v0.3.0, mas o Python em si não é
 > ([capítulo 5](docs/05-vazamento-de-tempo.md)). Também não foi auditado. Não use para proteger nada de
@@ -33,6 +36,7 @@ repositório mostra.
 | NTT = multiplicação de verdade | comparação com a conta da escola em Z_q[X]/(X²⁵⁶+1) | igual |
 | Código C de referência decifrado | tabela de ζ do `pq-crystals/kyber` recalculada pela fórmula; reduções de Montgomery e Barrett reproduzidas em 16 bits | igual, número a número |
 | Correção do KyberSlash (dez/2023) | as fórmulas sem divisão do código C contra a divisão, em todas as 3.329 entradas | iguais |
+| **ML-DSA (FIPS 204): chaves, assinatura e verificação** | **615 vetores do NIST**: 3 conjuntos, assinatura determinística e *hedged*, mensagem pura e pré-hash com 12 funções de hash, μ externo, 4 tipos de adulteração | 615 de 615 |
 | **Handshake TLS 1.3 real com X25519MLKEM768** | ClientHello em Python puro para `cloudflare.com` e `google.com`; decifrar a 1ª resposta cifrada prova que o segredo híbrido é o mesmo dos servidores | os dois conferem |
 
 E o lado do tempo: comparar 1.088 bytes com `==` leva cerca de 45 ns se a diferença está no 1º byte e
@@ -51,7 +55,8 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 4. [A notícia de dezembro de 2026, pelas fontes primárias](docs/04-a-noticia-de-dezembro.md)
 5. [Vazamento de tempo: a comparação c == c' e o KyberSlash](docs/05-vazamento-de-tempo.md)
 6. [O híbrido de verdade: X25519MLKEM768 num handshake real](docs/06-hibrido-no-tls.md)
-7. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Referências](docs/referencias.md)
+7. [ML-DSA: a assinatura da mesma família](docs/07-ml-dsa.md)
+8. [Resultados](docs/resultados.md) · [Resultados de tempo](docs/resultados-tempo.md) · [Resultados do ML-DSA](docs/resultados-mldsa.md) · [Referências](docs/referencias.md)
 
 ## Código
 
@@ -65,6 +70,9 @@ multiplicações pela conta da escola (O(n²)) e **3.584** pela NTT (O(n log n))
 | [`mlkem/simetricos.py`](mlkem/simetricos.py) | HKDF, ChaCha20 e Poly1305 (RFC 5869 e 8439) |
 | [`mlkem/hibrido.py`](mlkem/hibrido.py), [`mlkem/tls13.py`](mlkem/tls13.py) | X25519MLKEM768 e o começo de um handshake TLS 1.3 |
 | [`experimentos/handshake.py`](experimentos/handshake.py) | handshake real: `python -m experimentos.handshake cloudflare.com` |
+| [`mlkem/mldsa.py`](mlkem/mldsa.py) | ML-DSA (FIPS 204), com o número do algoritmo do padrão em cada função |
+| [`experimentos/mldsa.py`](experimentos/mldsa.py) | gera `docs/resultados-mldsa.md` (tamanhos, voltas do laço de rejeição, o que vazaria sem ele) |
+| [`mlkem/reticulado.py`](mlkem/reticulado.py) | LLL em inteiros exatos e um ataque a LWE de brinquedo (capítulo na próxima versão) |
 | [`vetores/acvp-amostra.json`](vetores/acvp-amostra.json) | 87 dos 501 vetores do NIST, com a origem fixada |
 | [`experimentos/medir.py`](experimentos/medir.py) | gera `docs/resultados.md` |
 
@@ -89,15 +97,19 @@ python -m venv .venv
 Para rodar os 501 vetores, baixe os `internalProjection.json` das pastas `ML-KEM-keyGen-FIPS203`,
 `ML-KEM-encapDecap-FIPS203` e `ML-KEM-encapDecap-FIPS203-tr1` do
 [ACVP-Server](https://github.com/usnistgov/ACVP-Server), renomeie cada um com o nome da pasta
-(`ML-KEM-keyGen-FIPS203.json` etc.) e aponte `ACVP_DIR` para onde estão.
+(`ML-KEM-keyGen-FIPS203.json` etc.) e aponte `ACVP_DIR` para onde estão. Para os 615 do ML-DSA,
+faça o mesmo com `ML-DSA-keyGen-FIPS204`, `ML-DSA-sigGen-FIPS204` e `ML-DSA-sigVer-FIPS204` e
+aponte `ACVP_MLDSA_DIR`.
 
 Só a biblioteca padrão do Python (o `hashlib` já tem SHA3 e SHAKE). Python 3.10 ou mais novo.
 
 ## Outros projetos
 
 Há outras implementações em Python puro do ML-KEM, por exemplo
-[GiacomoPope/kyber-py](https://github.com/GiacomoPope/kyber-py). Nada foi copiado delas: este
-repositório foi escrito a partir do PDF do FIPS 203, e o foco é a explicação em português.
+[GiacomoPope/kyber-py](https://github.com/GiacomoPope/kyber-py), e do ML-DSA, por exemplo
+[GiacomoPope/dilithium-py](https://github.com/GiacomoPope/dilithium-py). Nada foi copiado delas:
+este repositório foi escrito a partir dos PDFs do FIPS 203 e do FIPS 204, e o foco é a explicação
+em português.
 
 ## Licença
 

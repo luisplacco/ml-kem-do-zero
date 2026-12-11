@@ -8,6 +8,11 @@
   (commit `c719d09`), mais a revisão `ML-KEM-encapDecap-FIPS203-tr1` (261 casos, todos
   diferentes dos da pasta principal). <https://github.com/usnistgov/ACVP-Server>
 
+- NIST. **FIPS 204: Module-Lattice-Based Digital Signature Standard.** Agosto de 2024.
+  <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf>
+- NIST ACVP-Server, vetores `ML-DSA-keyGen-FIPS204`, `ML-DSA-sigGen-FIPS204` e
+  `ML-DSA-sigVer-FIPS204` (commit `c719d09`, 75 + 360 + 180 casos).
+
 ## Artigos
 
 - Oded Regev. **On lattices, learning with errors, random linear codes, and cryptography.**
@@ -19,6 +24,8 @@
   on a standard digital signal processor.** CRYPTO 1986.
 - Eiichiro Fujisaki, Tatsuaki Okamoto. **Secure integration of asymmetric and symmetric
   encryption schemes.** CRYPTO 1999. (A transformação por trás da rejeição implícita.)
+- Vadim Lyubashevsky. **Fiat-Shamir with aborts: applications to lattice and factoring-based
+  signatures.** ASIACRYPT 2009, 598–616. (O laço de rejeição do ML-DSA.)
 
 ## Vazamento de tempo
 
@@ -36,6 +43,7 @@
 
 - pq-crystals/kyber, pasta `ref/` (commit `3edd5af`): <https://github.com/pq-crystals/kyber>
 - GiacomoPope/kyber-py (outra implementação em Python puro): <https://github.com/GiacomoPope/kyber-py>
+- GiacomoPope/dilithium-py (ML-DSA em Python puro): <https://github.com/GiacomoPope/dilithium-py>
 
 ## Notícia de dezembro de 2026 e adoção
 

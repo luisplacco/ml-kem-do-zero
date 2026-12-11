@@ -101,3 +101,15 @@ def test_decompose_reconstroi():
         for r in list(range(0, 3000)) + list(range(D.Q - 3000, D.Q)):
             r1, r0 = D.decompose(r, gamma2)
             assert (r1 * 2 * gamma2 + r0) % D.Q == r
+
+
+def test_dica_adulterada_cai_na_decodificacao():
+    """O caso "modified signature - hint" da amostra já morre no HintBitUnpack (Alg. 21)."""
+    vistos = 0
+    for g in AMOSTRA["grupos"]:
+        for c in g["casos"]:
+            if g["funcao"] == "sigVer" and "hint" in c.get("reason", ""):
+                p = D.PARAMETROS[g["parameterSet"]]
+                assert D.sig_decode(h(c["signature"]), p)[2] is None
+                vistos += 1
+    assert vistos >= 1
